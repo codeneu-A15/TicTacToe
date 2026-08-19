@@ -1,0 +1,117 @@
+
+body {
+    background: url('../assets/bg.svg');
+    background-position: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px 30px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border: 3px solid #e2e8f0;
+    text-align: center;
+    
+    background-image: 
+        linear-gradient(to right, #f1f5f9 2px, transparent 2px),
+        linear-gradient(to bottom, #f1f5f9 2px, transparent 2px);
+    background-size: 30px 30px;
+    background-position: center;
+}
+
+.top-text {
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 30px;
+    line-height: 1.4;
+    background-color: #ffffff; 
+    display: inline-block;
+    padding: 0 10px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.input-field {
+    padding: 14px 16px;
+    font-size: 1rem;
+    color: #334155;
+    background-color: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.input-field::placeholder {
+    color: #94a3b8;
+}
+
+.input-field:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.login-btn {
+    margin-top: 10px;
+    padding: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.login-btn:hover {
+    background-color: #2563eb;
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+}
+
+.login-box a {
+    color: #ef4444; 
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+    background-color: #ffffff;
+    padding: 0 4px;
+}
+
+.login-box a:hover {
+    color: #dc2626;
+    text-decoration: underline;
+}
+
+.auth-footer {
+    margin-top: 25px;
+    font-size: 0.95rem;
+    color: #64748b;
+    background-color: #ffffff;
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.auth-footer a {
+    margin-left: 6px;
+}
