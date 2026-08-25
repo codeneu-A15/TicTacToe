@@ -1,7 +1,8 @@
 
 body {
-    background: url('../assets/bg.svg');
-    background-position: cover;
+    background: url('../assets/bg-dash.svg');
+    background-position: center;
+    background-size: cover;
     display: flex;
     justify-content: center;
     align-items: center;

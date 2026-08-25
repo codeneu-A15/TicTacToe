@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%">
+  <defs>
+    <!-- Deep Slate Background Gradient -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+
+    <!-- Subtle Grid Pattern -->
+    <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1" opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <!-- Base Gradient -->
+  <rect width="100%" height="100%" fill="url(#bg)" />
+
+  <!-- Grid Overlay -->
+  <rect width="100%" height="100%" fill="url(#grid)" />
+
+  <!-- Accent Lines (Top Left) -->
+  <line x1="200" y1="0" x2="200" y2="1080" stroke="#475569" stroke-width="1" opacity="0.5" />
+  <line x1="0" y1="200" x2="1920" y2="200" stroke="#475569" stroke-width="1" opacity="0.5" />
+
+  <!-- Accent Lines (Bottom Right) -->
+  <line x1="1700" y1="0" x2="1700" y2="1080" stroke="#475569" stroke-width="1" opacity="0.5" />
+  <line x1="0" y1="880" x2="1920" y2="880" stroke="#475569" stroke-width="1" opacity="0.5" />
+
+  <!-- Bottom Right Star/Sparkle -->
+  <g transform="translate(1660, 840) scale(2)">
+    <path d="M 20 0 C 20 12 12 20 0 20 C 12 20 20 28 20 40 C 20 28 28 20 40 20 C 28 20 20 12 20 0 Z" fill="#64748b" opacity="0.25" />
+  </g>
+</svg>

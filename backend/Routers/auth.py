@@ -18,6 +18,7 @@ router = APIRouter(
 
 class CreateUserRequest(BaseModel):
     username : str = Field(min_length=3 , max_length=20)
+    email : str = Field(min_length=5 , max_length=30)
     password : str = Field(min_length=5)
 
 class TokenResponse(BaseModel):
@@ -27,11 +28,12 @@ class TokenResponse(BaseModel):
 
 
 @router.post('/create_user' , status_code=status.HTTP_201_CREATED)
-async def create_user(user : CreateUserRequest , db : db_dependency):
+def create_user(user : CreateUserRequest , db : db_dependency):
 
     try :
         user_model  = User(
             username= user.username,
+            email = user.email,
             hashed_password=bcrypt_context.hash(user.password),
         )
 
@@ -67,7 +69,7 @@ async def create_user(user : CreateUserRequest , db : db_dependency):
         )
 
 @router.post('/token' ,status_code=status.HTTP_200_OK,response_model=TokenResponse)
-async def login_access_token(form_data : Annotated[OAuth2PasswordRequestForm , Depends()] , db : db_dependency):
+def login_access_token(form_data : Annotated[OAuth2PasswordRequestForm , Depends()] , db : db_dependency):
     user = authenticate_user(form_data.username , form_data.password , db)
 
     if not user:

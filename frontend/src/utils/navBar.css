@@ -1,0 +1,91 @@
+.navbar {
+  min-width: 90vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2.5vh 4vw; 
+  background-color: transparent;
+  border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #f8fafc;
+}
+
+.nav-title {
+  font-size: clamp(1.2rem, 2vw, 1.5rem); 
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.nav-title span {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.nav-links {
+  display: flex;
+  gap: clamp(1.5rem, 4vw, 3rem); 
+  align-items: center;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: #94a3b8;
+  font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #f8fafc;
+}
+
+.nav-link.active {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+}
+
+.user-pic {
+  width: clamp(32px, 3.5vw, 44px);
+  height: clamp(32px, 3.5vw, 44px);
+  border-radius: 50%;
+  background-color: #334155;
+  object-fit: cover;
+  border: 2px solid #475569;
+}
+
+.user-name {
+  margin: 0;
+  font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+  font-weight: 600;
+  color: #e2e8f0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 3vh 5vw;
+  }
+  
+  .nav-links {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap; 
+  }
+  
+  .user-box {
+    width: 100%;
+    justify-content: center;
+  }
+}

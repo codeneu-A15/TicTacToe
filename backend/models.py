@@ -30,6 +30,7 @@ class User(Base):
         default=UserRole.USER,
         nullable=False
     )
+    email = Column(String , nullable=False , unique=True)
 
 
 class Match(Base):

@@ -1,8 +1,8 @@
-import Login from "../utils/login";
+import Signup from "../utils/signup"
 
-export default function SignUp()
+export default function SignUpPage()
 {
     return(
-        <Login />
+        <Signup />
     )
 }
