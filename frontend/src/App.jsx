@@ -12,7 +12,12 @@ import Arena from './Pages/Arena'
 import Lobby from './Pages/Lobby'
 import ForgotPassword from './Pages/ForgotPassword'
 import SignUpPage from './Pages/Signup'
+import ProtectedRoutes from './Pages/ProtectedRoutes'
+import LeaderBoard from './Pages/LeaderBoard'
 import { loginAction, createUserAction } from './api'
+import UserLayout from './utils/UserLayout'
+import History from './Pages/History'
+
 
 const router = createBrowserRouter(createRoutesFromElements(
     <Route path='/' element={<Layout />}>

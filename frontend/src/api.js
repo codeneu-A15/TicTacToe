@@ -57,5 +57,7 @@ export async function createUserAction({ request }) {
 
     const data = await res.json()
 
+    console.log(data)
+
     return redirect('/')
 }

@@ -1,5 +1,4 @@
 import './Dashboard.css'
-import Navbar from '../utils/navbar'
 import winSvg from '../assets/win.svg'
 import lossSvg from '../assets/loss.svg'
 import winperSvg from '../assets/winper.svg'
@@ -10,7 +9,6 @@ export default function Dasboard()
     return(
         <>
           <div className='dashboard'>
-            <Navbar/>
             <main className='dashboard-main'>
                 <section className='dashboard-stats'>
                     <span>MY PROGRESS</span>

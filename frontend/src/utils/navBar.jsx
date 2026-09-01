@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom"
 import './navBar.css'
+import user from '../assets/user.svg'
 
 
 export default function Navbar() {
@@ -35,7 +36,7 @@ export default function Navbar() {
             </div>
 
             <div className="user-box">
-                <img src={``} alt="user profile pic" className="user-pic" />
+                <img src={user} alt="user profile pic" className="user-pic" />
                 <p className="user-name">Player1</p>
             </div>
 

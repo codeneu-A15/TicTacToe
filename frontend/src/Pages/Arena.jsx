@@ -1,6 +1,12 @@
-export default function Arena()
-{
-    return(
-        <h1>This is dashboard</h1>
+import ArenaNav from "../utils/ArenaUtils/ArenaNav.jsx"
+import GameBoard from "../utils/ArenaUtils/GameBoard.jsx"
+import './Arena.css'
+
+export default function Arena() {
+    return (
+        <div className="arena-page">
+            <ArenaNav />
+             <GameBoard/>
+        </div>
     )
 }
