@@ -1,19 +1,20 @@
+
 .game-board-panel {
-    width: min(500px, 82vw);
-    margin: 8px auto 0;
-    padding: clamp(12px, 2vw, 18px);
+    width: min(31.25rem, 100%);
+    margin: 0 auto;
+    padding: clamp(0.75rem, 2.2vw, 1.25rem);
     background: rgba(15, 23, 42, 0.7);
     border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 24px;
-    box-shadow: 0 16px 33px rgba(15, 23, 42, 0.25);
+    border-radius: clamp(1.2rem, 2.6vw, 1.6rem);
+    box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.25);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
 
 .game-board {
     display: grid;
-    grid-template-columns: repeat(3, minmax(70px, 1fr));
-    gap: clamp(8px, 1.2vw, 14px);
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.5rem, 1.4vw, 0.875rem);
     width: 100%;
     aspect-ratio: 1;
 }
@@ -21,11 +22,13 @@
 .board-cells {
     width: 100%;
     aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
     border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 18px;
+    border-radius: clamp(0.8rem, 1.8vw, 1.15rem);
     background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.8));
     color: #f8fafc;
-    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-size: clamp(1.6rem, 7vw, 3.2rem);
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -36,9 +39,9 @@
 }
 
 .board-cells:hover {
-    transform: translateY(-2px) scale(1.01);
+    transform: translateY(-0.125rem) scale(1.01);
     border-color: rgba(125, 211, 252, 0.42);
-    box-shadow: 0 10px 18px rgba(14, 116, 144, 0.18);
+    box-shadow: 0 0.625rem 1.125rem rgba(14, 116, 144, 0.18);
 }
 
 .board-cells:active {
@@ -46,27 +49,32 @@
 }
 
 .board-cells:focus-visible {
-    outline: 2px solid #7dd3fc;
-    outline-offset: 2px;
+    outline: 0.125rem solid #7dd3fc;
+    outline-offset: 0.125rem;
 }
 
 .board-cells.x-mark {
     color: #7dd3fc;
     background: linear-gradient(180deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.8));
+    animation: mark-pop 0.25s ease-out;
 }
 
 .board-cells.o-mark {
     color: #f9a8d4;
     background: linear-gradient(180deg, rgba(168, 85, 247, 0.16), rgba(15, 23, 42, 0.8));
+    animation: mark-pop 0.25s ease-out;
 }
 
-@media (max-width: 768px) {
-    .game-board-panel {
-        padding: 12px;
-        border-radius: 20px;
-    }
+@keyframes mark-pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    70% { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+}
 
-    .game-board {
-        gap: 8px;
+@media (max-width: 48em) {
+    .game-board-panel {
+        width: 100%;
+        padding: clamp(0.6rem, 2.5vw, 1rem);
+        border-radius: clamp(1rem, 3vw, 1.3rem);
     }
 }

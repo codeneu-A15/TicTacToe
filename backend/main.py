@@ -1,12 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from Routers.auth import router as AuthRouter
+from Routers.game import router as GameRouter
 
 
 app = FastAPI()
 
 
 app.include_router(AuthRouter)
+app.include_router(GameRouter)
 
 
 app.add_middleware(
@@ -21,4 +23,5 @@ app.add_middleware(
 @app.get('/')
 async def get_app():
     return {"message" : "Hello"}
+
 

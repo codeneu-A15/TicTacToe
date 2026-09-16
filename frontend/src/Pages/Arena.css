@@ -1,17 +1,24 @@
 .arena-page {
-    width: min(1200px, 92vw);
-    
+    width: min(75rem, 92vw);
     margin: 0 auto;
-    padding: 22px 0 40px;
+    padding: clamp(1rem, 3vh, 2rem) 0 clamp(2rem, 6vh, 3.5rem);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    min-height: 100dvh;
+    box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+.arena-page *,
+.arena-page *::before,
+.arena-page *::after {
+    box-sizing: border-box;
+}
+
+@media (max-width: 48em) {
     .arena-page {
         width: min(94vw, 100%);
-        padding-top: 12px;
+        padding-top: clamp(0.5rem, 2vh, 1rem);
     }
 }
