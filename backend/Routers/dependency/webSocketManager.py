@@ -1,8 +1,4 @@
 from fastapi.websockets import WebSocket
-from fastapi import (
-    WebSocketException,
-    Depends
-)
 from .gameManager import TicTacToe
 
 
@@ -50,5 +46,3 @@ class ConnectionManager:
             if len(socket_list) == 0:
                 del self.active_connections[gameId]
         
-
-    

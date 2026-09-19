@@ -1,6 +1,7 @@
-from fastapi import (APIRouter , Depends , HTTPException)
+from fastapi import (APIRouter , Depends , HTTPException , WebSocket , Query ,WebSocketDisconnect)
 from typing import Annotated
 from dependency.security import get_current_user
+from dependency.webSocketManager import ConnectionManager
 from ..models import User
 from dependency.db_dependency import db_dependency
 from models import Match , Status
@@ -15,6 +16,8 @@ router = APIRouter(
 )
 
 user_dependency = Annotated[User, Depends(get_current_user)]
+
+manager = ConnectionManager()
 
 
 @router.post("/create_game")
@@ -87,4 +90,52 @@ def join_game(user : user_dependency , db : db_dependency , match_id : int):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An unexpected error occurred on the server."
         )
+
+
+
+
+
+@router.websocket("/ws/{match_id}")  #don't put db dependency with database as the connection pool will remain open
+async def websocketRoute(websocket : WebSocket , match_id : str , token : str | None = Query(default= None)):
+
+    try:
+        user = get_current_user(token=token)      # here we have to send token as query parameter
+    except Exception:
+        await websocket.close(code=1008, reason="Unauthorized")
+        return
+      
+    await manager.connect(websocket=websocket  , gameId= match_id)
+
+
+    try:
+        while True:
+            data = await websocket.receive_json()
+
+            engine = manager.active_connections[match_id]["engine"]
+
+            player_mark = "X" if websocket == manager.active_connections[match_id]["sockets"][0] else "O"
+
+            engine.make_move(data["index"] , player_mark)
+
+            await manager.broadcast(engine.get_state(), gameId=match_id)
+
+    except WebSocketDisconnect:
+
+        room = manager.active_connections.get(match_id)
+
+        if room:
+
+            engine = room["engine"]
+            sockets = room["sockets"]
+ 
+            active_player_index = 1 if websocket == sockets[0] else 0
+
+            active_player_mark = "X" if active_player_index == 0 else "O"
+
+            if engine.winner is None:
+                    engine.winner = active_player_mark
+
+            manager.disconnect(websocket=websocket , gameId= match_id)
+
+            await manager.broadcast(engine.get_state() , gameId= match_id)
 
