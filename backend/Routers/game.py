@@ -1,14 +1,12 @@
-from fastapi import (APIRouter , Depends , HTTPException , WebSocket , Query ,WebSocketDisconnect)
+from fastapi import (APIRouter , Depends , HTTPException , WebSocket , Query ,WebSocketDisconnect , status)
 from typing import Annotated
 from dependency.security import get_current_user
 from dependency.webSocketManager import ConnectionManager
-from ..models import User
-from dependency.db_dependency import db_dependency
+from ..models import User , Match
+from dependency.db_dependency import db_dependency 
 from models import Match , Status
 from sqlalchemy.exc import OperationalError
-from fastapi import status
-
-
+from ..database import Session
 
 router = APIRouter(
     tags=["game"],
@@ -17,7 +15,35 @@ router = APIRouter(
 
 user_dependency = Annotated[User, Depends(get_current_user)]
 
+
+
 manager = ConnectionManager()
+
+def get_db_game(match_id : str , isForfiet = False):
+    try:
+        db = Session()
+
+        match_model = db.query(Match).filter(Match.match_id == int(match_id)).first()
+
+        if isForfiet:
+            match_model.status = Status.FORFEITED
+
+        elif manager.active_connections[match_id]["engine"].winner ==  "Draw":
+            match_model.status = Status.DRAW
+        else :
+            match_model.status = Status.COMPLETED
+
+        if manager.active_connections[match_id]["engine"].winner !=  "Draw":
+
+            match_model.winner_id = match_model.player2_id if manager.active_connections[match_id]["engine"].winner =="X" else match_model.player2_id
+
+        db.commit()
+
+    finally:
+
+        db.close()
+
+
 
 
 @router.post("/create_game")
@@ -95,7 +121,7 @@ def join_game(user : user_dependency , db : db_dependency , match_id : int):
 
 
 
-@router.websocket("/ws/{match_id}")  #don't put db dependency with database as the connection pool will remain open
+@router.websocket("/ws/{match_id}")  # don't put db dependency with database as the connection pool will remain open
 async def websocketRoute(websocket : WebSocket , match_id : str , token : str | None = Query(default= None)):
 
     try:
@@ -108,6 +134,7 @@ async def websocketRoute(websocket : WebSocket , match_id : str , token : str | 
 
 
     try:
+        
         while True:
             data = await websocket.receive_json()
 
@@ -117,7 +144,14 @@ async def websocketRoute(websocket : WebSocket , match_id : str , token : str | 
 
             engine.make_move(data["index"] , player_mark)
 
+            if engine.winner is not None:
+                get_db_game(match_id , False)
+                await manager.broadcast(engine.get_state() , gameId=match_id)
+                break
+                
             await manager.broadcast(engine.get_state(), gameId=match_id)
+
+
 
     except WebSocketDisconnect:
 
@@ -134,6 +168,8 @@ async def websocketRoute(websocket : WebSocket , match_id : str , token : str | 
 
             if engine.winner is None:
                     engine.winner = active_player_mark
+
+            get_db_game(match_id , True)
 
             manager.disconnect(websocket=websocket , gameId= match_id)
 

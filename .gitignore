@@ -61,3 +61,6 @@ logs/
 
 # Misc
 *.local
+
+# Local planning notes
+TODO.md

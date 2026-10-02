@@ -39,15 +39,13 @@ class Match(Base):
     
     player1_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
     player2_id = Column(Integer, ForeignKey('user.user_id'), nullable=True)
-    current_turn_id = Column(Integer, ForeignKey('user.user_id'), nullable=True)
-    winner_id = Column(Integer, ForeignKey('user.user_id'), nullable=True)
+    winner_id = Column(Integer, ForeignKey('user.user_id'), default= None)
     
     status = Column(Enum(Status), default=Status.WAITING, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     player1 = relationship("User", foreign_keys=[player1_id])
     player2 = relationship("User", foreign_keys=[player2_id])
-    current_turn = relationship("User", foreign_keys=[current_turn_id])
     winner = relationship("User", foreign_keys=[winner_id])
 
     
