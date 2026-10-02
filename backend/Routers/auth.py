@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError,DataError,OperationalError
 from fastapi import APIRouter,HTTPException,Depends
 from pydantic import BaseModel,Field
 from Routers.dependency.db_dependency import db_dependency
-from Routers.dependency.security import bcrypt_context , authenticate_user , create_access_token
+from Routers.dependency.security import bcrypt_context , authenticate_user , create_access_token , get_current_user
 from models import User
 from starlette import status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -24,7 +24,7 @@ class CreateUserRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token : str
     token_type : str
-    
+
 
 
 @router.post('/create_user' , status_code=status.HTTP_201_CREATED)
@@ -80,7 +80,13 @@ def login_access_token(form_data : Annotated[OAuth2PasswordRequestForm , Depends
     return {'access_token' : access_token , 'token_type' : 'bearer'}
 
 
-
+@router.get('/verify_token' , status_code=status.HTTP_200_OK)
+def verify_token(user : Annotated[User , Depends(get_current_user)]):
+    return{
+        "id" : user.user_id,
+        "username" : user.username , 
+        "role" : user.user_role,
+    }
 
 
 

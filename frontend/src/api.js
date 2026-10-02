@@ -1,8 +1,30 @@
 import { redirect } from "react-router-dom"
-import { set_token } from "./api2"
+import { delete_token, get_token, set_token } from "./api2"
 
 
 const backendUrl="http://127.0.0.1:8000"
+
+export async function verifyToken() {
+
+    const token = get_token()
+
+    if(!token){
+        throw redirect("/")
+    }
+
+    const res = await fetch(`${backendUrl}/auth/verify_token` , {
+        method : "GET" ,  
+        headers : {Authorization : `Bearer ${token}`}
+    })
+
+    if(!res.ok){
+        delete_token()
+        throw redirect("/")
+    }
+
+    return await res.json()
+
+}
 
 export async function loginAction({ request } ) {
 
@@ -21,9 +43,7 @@ export async function loginAction({ request } ) {
     )
 
     if(!res.ok){
-        throw{
-            'message' : `HTTP error! status: ${res.status}`
-        }
+        throw new Error(`HTTP error! status: ${res.status}`)
     }
 
     const data = await res.json()
@@ -50,9 +70,7 @@ export async function createUserAction({ request }) {
     )
 
     if(!res.ok){
-        throw{
-            'message' : `HTTP error! status: ${res.status}`
-        }
+        throw new Error(`HTTP error! status: ${res.status}`)
     }
 
     const data = await res.json()

@@ -6,13 +6,13 @@ import {
 } from 'react-router-dom'
 
 import Layout from './utils/Layout'
-import LoginPage from './Pages/LoginPage'
+import Login from './Pages/LoginPage'
 import Dashboard from './Pages/Dashboard'
 import Arena from './Pages/Arena'
 import Lobby from './Pages/Lobby'
 import ForgotPassword from './Pages/ForgotPassword'
-import SignUpPage from './Pages/Signup'
-import ProtectedRoutes from './Pages/ProtectedRoutes'
+import SignUp from './Pages/Signup'
+import ProtectedRoutes , { loader  as authLoader} from './Pages/ProtectedRoutes'
 import LeaderBoard from './Pages/LeaderBoard'
 import { loginAction, createUserAction } from './api'
 import UserLayout from './utils/UserLayout'
@@ -24,19 +24,19 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route
         index
         action={loginAction}
-        element={<LoginPage />}
+        element={<Login />}
       />
       <Route
         path='signup'
         action={createUserAction}
-        element={<SignUpPage />}
+        element={<SignUp />}
       />
       <Route
         path='forgot_password'
         element={<ForgotPassword />}
       />
 
-      <Route element={<ProtectedRoutes />}>
+      <Route element={<ProtectedRoutes />} loader={authLoader}>
         <Route path="u"element={<UserLayout/>}>
           <Route
             path="dashboard"
@@ -54,7 +54,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         </Route>
 
         <Route
-          path="arena"
+          path="arena/:matchId"
           //  loader={playLoader}
           element={<Arena />}/>
         <Route

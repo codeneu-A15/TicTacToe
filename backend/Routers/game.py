@@ -1,12 +1,12 @@
 from fastapi import (APIRouter , Depends , HTTPException , WebSocket , Query ,WebSocketDisconnect , status)
 from typing import Annotated
-from dependency.security import get_current_user
-from dependency.webSocketManager import ConnectionManager
-from ..models import User , Match
-from dependency.db_dependency import db_dependency 
+from Routers.dependency.security import get_current_user
+from Routers.dependency.webSocketManager import ConnectionManager
+from models import User , Match
+from Routers.dependency.db_dependency import db_dependency 
 from models import Match , Status
 from sqlalchemy.exc import OperationalError
-from ..database import Session
+from database import Session
 
 router = APIRouter(
     tags=["game"],
@@ -35,7 +35,7 @@ def get_db_game(match_id : str , isForfiet = False):
 
         if manager.active_connections[match_id]["engine"].winner !=  "Draw":
 
-            match_model.winner_id = match_model.player2_id if manager.active_connections[match_id]["engine"].winner =="X" else match_model.player2_id
+            match_model.winner_id = match_model.player1_id if manager.active_connections[match_id]["engine"].winner =="X" else match_model.player2_id
 
         db.commit()
 
