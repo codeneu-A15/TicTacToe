@@ -12,7 +12,7 @@ if not DATABASE_URL_LINK:
 
 engine = create_engine(DATABASE_URL_LINK)
 
-Session = sessionmaker(autoflush=False,autocommit=False,bind=engine)
+SessionLocal = sessionmaker(autoflush=False,bind=engine)
 
 class Base(DeclarativeBase):
     pass

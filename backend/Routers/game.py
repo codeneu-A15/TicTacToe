@@ -6,7 +6,8 @@ from models import User , Match
 from Routers.dependency.db_dependency import db_dependency 
 from models import Match , Status
 from sqlalchemy.exc import OperationalError
-from database import Session
+from database import SessionLocal
+from sqlalchemy import select
 
 router = APIRouter(
     tags=["game"],
@@ -19,17 +20,23 @@ user_dependency = Annotated[User, Depends(get_current_user)]
 
 manager = ConnectionManager()
 
-def get_db_game(match_id : str , isForfiet = False):
-    try:
-        db = Session()
+def get_db_game(match_id : str , isForfeited : bool = False):
 
-        match_model = db.query(Match).filter(Match.match_id == int(match_id)).first()
+    with SessionLocal() as db:
+        match_model = db.scalar(
+            select(Match).where(Match.match_id == int(match_id))
+    )
 
-        if isForfiet:
+        if match_model is None:
+            raise HTTPException(status_code=404, detail="Match not found")
+
+    
+        if isForfeited:
             match_model.status = Status.FORFEITED
 
         elif manager.active_connections[match_id]["engine"].winner ==  "Draw":
             match_model.status = Status.DRAW
+
         else :
             match_model.status = Status.COMPLETED
 
@@ -39,9 +46,7 @@ def get_db_game(match_id : str , isForfiet = False):
 
         db.commit()
 
-    finally:
 
-        db.close()
 
 
 
@@ -85,9 +90,9 @@ def join_game(user : user_dependency , db : db_dependency , match_id : int):
     if user is None :
         raise HTTPException(status_code=401 , detail="Failed authentication")
 
-    match_model = db.query(Match).filter(Match.match_id == match_id).first()
+    match_model = db.scalar(select(Match).where(Match.match_id == match_id))
 
-    if not match_model:
+    if  match_model is None:
         raise HTTPException(status_code=404 , detail="Match not found")
 
     if match_model.player2_id : 

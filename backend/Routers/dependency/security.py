@@ -9,6 +9,7 @@ from .db_dependency import db_dependency
 from models import User,UserRole
 from datetime import datetime,timezone,timedelta
 from typing import Annotated
+from sqlalchemy import select
 
 
 bcrypt_context = CryptContext(schemes=['bcrypt'] , deprecated = 'auto')
@@ -58,7 +59,7 @@ def get_current_user(token : Annotated[ str , Depends(oauth_bearer)] , db : db_d
         if user_id is None or username is None :
             raise HTTPException(status_code=401, detail='Could not validate user.')
 
-        user = db.query(User).filter( User.username == username , User.user_id == int(user_id)).first()
+        user = db.scalar(select(User).where( User.username == username , User.user_id == int(user_id)))
 
         if not user:
             raise HTTPException(status_code=401, detail='User does not exist')
@@ -78,7 +79,8 @@ def admin_verify(user : Annotated[User , Depends(get_current_user)]):
 
 
 def authenticate_user(username : str , password : str , db):
-    user = db.query(User).filter(User.username == username).first()
+
+    user = db.scalar(select(User).where(User.username == username))
 
     if not user:
         return False

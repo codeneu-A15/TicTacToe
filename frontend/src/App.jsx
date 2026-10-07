@@ -36,8 +36,15 @@ const router = createBrowserRouter(createRoutesFromElements(
         element={<ForgotPassword />}
       />
 
-      <Route element={<ProtectedRoutes />} loader={() => fetchFunc("/auth/verify_token")}>
-        <Route path="u"element={<UserLayout/>}>
+      <Route 
+      element={<ProtectedRoutes />}
+      loader={() => fetchFunc("/auth/verify_token")}>
+
+        <Route 
+        path="u"
+        element={<UserLayout/>}>
+          
+          
           <Route
             path="dashboard"
             // loader={() => fetchFunc()}
