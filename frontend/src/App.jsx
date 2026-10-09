@@ -19,6 +19,11 @@ import UserLayout from './utils/UserLayout'
 import History from './Pages/History'
 import { fetchFunc } from './api'
 
+
+const option = {
+   headers : {'Content-Type' : 'application/json'}
+}
+
 const router = createBrowserRouter(createRoutesFromElements(
     <Route path='/' element={<Layout />}>
       <Route
@@ -42,33 +47,38 @@ const router = createBrowserRouter(createRoutesFromElements(
 
         <Route 
         path="u"
+        loader={() => fetchFunc("/u/user_data" , option)}
         element={<UserLayout/>}>
-          
-          
+           
           <Route
             path="dashboard"
-            // loader={() => fetchFunc()}
+            loader={() => fetchFunc("/u/dashboard" , option)}
             element={<Dashboard />}/>
 
           <Route
             path="history"
-            //  loader={playLoader}
+             loader={() => fetchFunc("/u/history" , option)}
             element={<History />}/>
+
           <Route
             path="leaderboard"
-            //  loader={playLoader}
+             loader={() => fetchFunc("/u/leaderboard" , option)}
             element={<LeaderBoard />}/>
+
         </Route>
 
         <Route
           path="arena/:matchId"
           //  loader={playLoader}
           element={<Arena />}/>
+
         <Route
           path="lobby"
           // loader={matchLoader}
           element={<Lobby />}/>
+
       </Route>
+
     </Route>
   ))
 

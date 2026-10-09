@@ -1,6 +1,6 @@
 export default function ForgotPassword()
 {
     return(
-        <h1>Forgot PassWord</h1>
+        <h1>You have lost your account</h1>
     )
 }
