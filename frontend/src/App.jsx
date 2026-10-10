@@ -14,10 +14,11 @@ import ForgotPassword from './Pages/ForgotPassword'
 import SignUp from './Pages/Signup'
 import ProtectedRoutes from './Pages/ProtectedRoutes'
 import LeaderBoard from './Pages/LeaderBoard'
-import { loginAction, createUserAction } from './api'
+import { loginAction, createUserAction , fetchFunc} from './api'
 import UserLayout from './utils/UserLayout'
 import History from './Pages/History'
-import { fetchFunc } from './api'
+import ErrorPage from './Pages/Error'
+
 
 
 const option = {
@@ -25,7 +26,7 @@ const option = {
 }
 
 const router = createBrowserRouter(createRoutesFromElements(
-    <Route path='/' element={<Layout />}>
+    <Route path='/' element={<Layout />} errorElement={<ErrorPage/>}>
       <Route
         index
         action={loginAction}

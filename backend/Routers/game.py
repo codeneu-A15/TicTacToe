@@ -179,4 +179,3 @@ async def websocketRoute(websocket : WebSocket , match_id : str , token : str | 
             manager.disconnect(websocket=websocket , gameId= match_id)
 
             await manager.broadcast(engine.get_state() , gameId= match_id)
-

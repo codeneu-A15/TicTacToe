@@ -38,6 +38,12 @@ class LeaderBoardResponseModel(BaseModel):
     username : str
     wins : int
 
+class ActiveMatchListModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    match_id : int
+    player1_id : int
+    player1 : Userinfo
+
 
 @router.get("/user_data" , response_model=Userinfo)
 def get_user_info(user : user_dependency , db : db_dependency):
@@ -111,7 +117,17 @@ def get_leaderbaord(user : user_dependency , db : db_dependency):
 
 
     
-    
+ 
+@router.get("/active_matches" , response_model=list[ActiveMatchListModel])
+def get_active_match(user : user_dependency , db : db_dependency):
+
+   active_match = Match.status.in_([Status.WAITING])
+
+   output = db.scalars(
+       select(Match).where(active_match)
+   ).all()
+
+   return [ActiveMatchListModel.model_validate(m) for m in output]
 
     
     

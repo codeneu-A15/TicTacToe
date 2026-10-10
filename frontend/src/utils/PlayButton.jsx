@@ -6,11 +6,11 @@ export default function PlayButton() {
         <button className="play-btn">
             <div className='play-btn-top'>
                 <img src={quickPlay} alt="quick-play-btn" />
-                <span className='quick-play-top-text'>START QUICK MATCH</span>
+                <span className='quick-play-top-text'>Go to lobby</span>
             </div>
             <div className='quick-play-bottom'>
                 <span className='quick-play-bottom-text'>
-                    Find Opponent : ~2min wait
+                    See active rooms 
                 </span>
             </div>
         </button>
