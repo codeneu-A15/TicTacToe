@@ -64,7 +64,7 @@ export async function loginAction({ request } ) {
 
     set_token(data.access_token)
 
-    return redirect('/u/dashboard')
+    return redirect('/user')
 
 }
 
@@ -92,4 +92,15 @@ export async function createUserAction({ request }) {
     console.log(data)
 
     return redirect('/')
+}
+
+export async function dashboardData() {
+    const token = get_token()
+
+    if(!token){
+        throw redirect("/")
+    }
+
+
+
 }

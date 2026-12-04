@@ -1,39 +1,104 @@
-import { Link, Form} from "react-router-dom"
-import './Login.css'
-
+import { useId, useState } from "react";
+import { Form, Link } from "react-router-dom";
+import AuthBgPattern from "../assets/AuthBgPattern";
+import BrandLogo from "../assets/BrandLogo";
+import PasswordEyeIcon from "../assets/PasswordEyeIcon";
+import "./Login.css";
 
 export default function Login() {
-
+    const [showPassword, setShowPassword] = useState(false);
+    const headingId = useId();
+    const usernameId = useId();
+    const passwordId = useId();
 
     return (
-        <div className={"login-box"}>
+        <main className="auth-page">
+            <AuthBgPattern />
 
+            <div className="auth-stage">
+                <div className="brand-wrap">
+                    <div className="brand-badge">
+                        <BrandLogo className="brand-logo" size={44} />
+                        <p className="brand-title">TicTacToe</p>
+                    </div>
+                </div>
 
+                <section className="login-box" aria-labelledby={headingId}>
+                    <div className="auth-header">
+                        <h1 id={headingId} className="top-text">
+                            Welcome Back!
+                        </h1>
+                        <p className="sub-text">Login to your account</p>
+                    </div>
 
-            <h2 className={"top-text"}>Welcome Back!<br /> Login to your account</h2>
+                    <Form method="post" className="login-form">
+                        <div className="field-group">
+                            <label htmlFor={usernameId} className="sr-only">
+                                Username
+                            </label>
+                            <input
+                                id={usernameId}
+                                name="username"
+                                type="text"
+                                autoComplete="username"
+                                autoCorrect="off"
+                                autoCapitalize="none"
+                                spellCheck={false}
+                                enterKeyHint="next"
+                                placeholder="Enter your username"
+                                required
+                                className="input-field"
+                            />
+                        </div>
 
-            <Form method="post" className={"login-form"}>
-                <input
-                    name="username"
-                    placeholder="Enter your username"
-                    type="text"
-                    className={"input-field"} />
+                        <div className="field-group">
+                            <label htmlFor={passwordId} className="sr-only">
+                                Password
+                            </label>
+                            <div className="password-wrapper">
+                                <input
+                                    id={passwordId}
+                                    name="password"
+                                    type={showPassword ? "text" : "password"}
+                                    autoComplete="current-password"
+                                    enterKeyHint="done"
+                                    placeholder="Enter your password"
+                                    required
+                                    className="input-field input-field--password"
+                                />
+                                <button
+                                    type="button"
+                                    className="toggle-password-btn"
+                                    aria-label="Show password"
+                                    aria-pressed={showPassword}
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                >
+                                    <PasswordEyeIcon visible={showPassword} />
+                                </button>
+                            </div>
+                        </div>
 
-                <input
-                    name="password"
-                    placeholder="Enter your password"
-                    type={"password"}
-                    className={"input-field"} />
+                        <div className="forgot-row">
+                            <Link to="forgot_password" className="forgot-link">
+                                Forgot Password?
+                            </Link>
+                        </div>
 
-                <button type="submit" className={"login-btn"}>Login</button>
-            </Form>
+                        <button type="submit" className="login-btn">
+                            Login
+                        </button>
+                    </Form>
 
-            <Link to="forgot_password">Forgot Password?</Link>
-            <p className="auth-footer">Don't have an account?<Link to="/signup">Sign up</Link></p>
-
-
-
-        </div>
-
-    )
+                    <div className="auth-footer">
+                        <p className="auth-footer-text">
+                            Don&apos;t have an account?{" "}
+                            <Link to="/signup" className="auth-link">
+                                Sign up
+                            </Link>
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    );
 }

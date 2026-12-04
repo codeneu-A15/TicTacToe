@@ -1,43 +1,39 @@
-import './Dashboard.css'
-import winSvg from '../assets/win.svg'
-import lossSvg from '../assets/loss.svg'
-import winperSvg from '../assets/winper.svg'
-import PlayButton from '../utils/playButton'
-import { useLoaderData } from 'react-router-dom'
+import { useLoaderData } from "react-router-dom";
+import AuthBgPattern from "../assets/AuthBgPattern";
+import ActiveRooms from "../utils/dashboardComponent/ActiveRooms";
+import DashboardHeader from "../utils/dashboardComponent/DashboardHeader";
+import History from "../utils/dashboardComponent/History";
+import LeaderBoard from "../utils/dashboardComponent/LeaderBoard";
+import MyProgress from "../utils/dashboardComponent/MyProgress";
+import "./Dashboard.css";
 
+export default function Dashboard() {
+    const loaderData = useLoaderData();
 
-export default function Dasboard(){
+    const username = loaderData?.username || "TESTUSER";
+    const wins = loaderData?.wins ?? 0;
+    const loss = loaderData?.loss ?? 0;
+    const winRate = Math.round(loaderData?.win_rate ?? 0);
 
-    const loaderData = useLoaderData()
+    return (
+        <div className="dash-page">
+            <AuthBgPattern />
 
+            <div className="dash-shell">
+                <DashboardHeader username={username} />
 
-    return(
-        <>
-          <div className='dashboard'>
-            <main className='dashboard-main'>
-                <section className='dashboard-stats'>
-                    <span>MY PROGRESS</span>
-                    <div className='stats'>
-                        <img src={winSvg} alt='win'/>
-                        <span>WINS</span>
-                        <span className='data'>{loaderData.wins}</span>
+                <main className="dash-grid">
+                    <div className="dash-col-left">
+                        <MyProgress wins={wins} loss={loss} winRate={winRate} />
+                        <History matches={loaderData?.history} />
                     </div>
-                    <div className='stats' >
-                        <img src={lossSvg}  alt='loss'/>
-                        <span>LOSS</span>
-                        <span className='data'>{loaderData.loss}</span>
+
+                    <div className="dash-col-right">
+                        <ActiveRooms initialRooms={loaderData?.rooms} />
+                        <LeaderBoard rows={loaderData?.leaderboard} />
                     </div>
-                    <div className='stats'>
-                        <img src={winperSvg} alt='win-percent'/>
-                        <span>WIN RATE</span>
-                        <span className='data'>{loaderData.win_rate}</span>
-                    </div>
-                </section>
-                <section className='dashboard-btns'>
-                    <PlayButton />
-                </section>
-            </main>
-          </div>
-        </>
-    )
+                </main>
+            </div>
+        </div>
+    );
 }

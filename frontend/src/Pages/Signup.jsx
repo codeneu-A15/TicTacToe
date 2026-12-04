@@ -1,38 +1,115 @@
-import { Link , Form } from "react-router-dom"
-import './Login.css'
+import { useId, useState } from "react";
+import { Form, Link } from "react-router-dom";
+import AuthBgPattern from "../assets/AuthBgPattern";
+import BrandLogo from "../assets/BrandLogo";
+import PasswordEyeIcon from "../assets/PasswordEyeIcon";
+import "./Login.css";
 
+export default function Signup() {
+    const [showPassword, setShowPassword] = useState(false);
+    const usernameId = useId();
+    const emailId = useId();
+    const passwordId = useId();
 
-export default function Signup()
-{
-    return(
-        <div className={"login-box"}>
+    return (
+        <main className="auth-page">
+            <AuthBgPattern />
 
-            <h2 className={"top-text"}>Create your account</h2>
-            <Form method="post" className={"login-form"}>
-               <input
-                   name="username"
-                   placeholder= "Enter your username"
-                   type="text"
-                   className={"input-field"}/>
+            <div className="auth-stage">
+                <div className="brand-wrap">
+                    <div className="brand-badge">
+                        <BrandLogo className="brand-logo" size={44} />
+                        <h1 className="brand-title">TicTacToe</h1>
+                    </div>
+                </div>
 
-                <input
-                   name="email"
-                   placeholder="Enter email"
-                   type="email"
-                   className={"input-field"}/>
+                <article className="login-box">
+                    <header className="auth-header">
+                        <h2 className="top-text">Create your account</h2>
+                    </header>
 
-               <input
-                   name="password"
-                   placeholder="Enter your password"
-                   type="password"
-                   className={"input-field"}/>
+                    <Form method="post" className="login-form">
+                        <div className="field-group">
+                            <label htmlFor={usernameId} className="sr-only">
+                                Username
+                            </label>
+                            <input
+                                id={usernameId}
+                                name="username"
+                                type="text"
+                                autoComplete="username"
+                                autoCorrect="off"
+                                autoCapitalize="none"
+                                spellCheck={false}
+                                enterKeyHint="next"
+                                placeholder="Enter your username"
+                                required
+                                className="input-field"
+                            />
+                        </div>
 
-                <button type="submit" className={"login-btn"}>SignUp</button>
-           </Form>       
+                        <div className="field-group">
+                            <label htmlFor={emailId} className="sr-only">
+                                Email
+                            </label>
+                            <input
+                                id={emailId}
+                                name="email"
+                                type="email"
+                                inputMode="email"
+                                autoComplete="email"
+                                autoCorrect="off"
+                                autoCapitalize="none"
+                                spellCheck={false}
+                                enterKeyHint="next"
+                                placeholder="Enter email"
+                                required
+                                className="input-field"
+                            />
+                        </div>
 
-       <p className="auth-footer">Already  have an account?<Link to="/">Login</Link></p>
+                        <div className="field-group">
+                            <label htmlFor={passwordId} className="sr-only">
+                                Password
+                            </label>
+                            <div className="password-wrapper">
+                                <input
+                                    id={passwordId}
+                                    name="password"
+                                    type={showPassword ? "text" : "password"}
+                                    autoComplete="new-password"
+                                    enterKeyHint="done"
+                                    placeholder="Enter your password"
+                                    required
+                                    className="input-field input-field--password"
+                                />
+                                <button
+                                    type="button"
+                                    className="toggle-password-btn"
+                                    aria-pressed={showPassword}
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                >
+                                    <PasswordEyeIcon visible={showPassword} />
+                                </button>
+                            </div>
+                        </div>
 
-        </div>
+                        <button type="submit" className="login-btn">
+                            SignUp
+                        </button>
+                    </Form>
 
-    )
+                    <footer className="auth-footer">
+                        <p className="auth-footer-text">
+                            Already have an account?
+                            <Link to="/" className="auth-link">
+                                Login
+                            </Link>
+                        </p>
+                    </footer>
+                </article>
+            </div>
+        </main>
+    );
 }

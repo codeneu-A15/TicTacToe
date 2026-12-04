@@ -13,10 +13,7 @@ import Lobby from './Pages/Lobby'
 import ForgotPassword from './Pages/ForgotPassword'
 import SignUp from './Pages/Signup'
 import ProtectedRoutes from './Pages/ProtectedRoutes'
-import LeaderBoard from './Pages/LeaderBoard'
 import { loginAction, createUserAction , fetchFunc} from './api'
-import UserLayout from './utils/UserLayout'
-import History from './Pages/History'
 import ErrorPage from './Pages/Error'
 
 
@@ -46,28 +43,12 @@ const router = createBrowserRouter(createRoutesFromElements(
       element={<ProtectedRoutes />}
       loader={() => fetchFunc("/auth/verify_token")}>
 
-        <Route 
-        path="u"
-        loader={() => fetchFunc("/u/user_data" , option)}
-        element={<UserLayout/>}>
-           
           <Route
-            path="dashboard"
+            path="user"
             loader={() => fetchFunc("/u/dashboard" , option)}
             element={<Dashboard />}/>
 
-          <Route
-            path="history"
-             loader={() => fetchFunc("/u/history" , option)}
-            element={<History />}/>
-
-          <Route
-            path="leaderboard"
-             loader={() => fetchFunc("/u/leaderboard" , option)}
-            element={<LeaderBoard />}/>
-
-        </Route>
-
+        
         <Route
           path="arena/:matchId"
           //  loader={playLoader}

@@ -1,5 +1,5 @@
-import ArenaNav from "../utils/ArenaUtils/ArenaNav.jsx"
-import GameBoard from "../utils/ArenaUtils/GameBoard.jsx"
+import ArenaNav from "../utils/ArenaComponent/ArenaNav.jsx"
+import GameBoard from "../utils/ArenaComponent/GameBoard.jsx"
 import './Arena.css'
 
 export default function Arena() {

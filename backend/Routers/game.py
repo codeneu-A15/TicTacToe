@@ -46,11 +46,6 @@ def get_db_game(match_id : str , isForfeited : bool = False):
 
         db.commit()
 
-
-
-
-
-
 @router.post("/create_game")
 def create_game(user : user_dependency ,db : db_dependency):
 
