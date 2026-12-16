@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 
-export default function LeaderBoard({ rows = null }) {
+export default function LeaderBoard({ rows = [] }) {
   const leaderboardHeadingId = useId();
 
   return (
@@ -25,27 +25,27 @@ export default function LeaderBoard({ rows = null }) {
               <tr>
                 <th scope="col">Rank</th>
                 <th scope="col">Player</th>
-                <th scope="col" className="dash-col-right">
+                <th scope="col" className="dash-cell-right">
                   Wins
                 </th>
-                <th scope="col" className="dash-col-right">
+                <th scope="col" className="dash-cell-right">
                   Win Rate
                 </th>
               </tr>
             </thead>
             <tbody>
-              {!rows ? "" : rows.map((row, index) => {
-                const rank = row.rank ?? index + 1;
-                const player = row.player ?? row.username;
+              {!rows.length ? "Data currently not available" : rows.map((row, index) => {
+                const rank = index + 1;
+                const player = row.username;
                 return (
                   <tr key={`${player}-${rank}`}>
                     <td className="dash-rank-cell">#{rank}</td>
                     <td className="dash-player-cell">{player}</td>
-                    <td className="dash-num-cell dash-col-right">
+                    <td className="dash-num-cell dash-cell-right">
                       {row.wins}
                     </td>
-                    <td className="dash-num-cell dash-col-right">
-                      {row.winRate ?? "—"}
+                    <td className="dash-num-cell dash-cell-right">
+                      %{row.win_rate}
                     </td>
                   </tr>
                 );

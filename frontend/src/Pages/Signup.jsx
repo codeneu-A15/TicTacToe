@@ -12,18 +12,18 @@ export default function Signup() {
     const passwordId = useId();
 
     return (
-        <main className="auth-page">
+        <main className="arcade-page arcade-page--centered">
             <AuthBgPattern />
 
             <div className="auth-stage">
                 <div className="brand-wrap">
-                    <div className="brand-badge">
+                    <div className="arcade-brand-badge">
                         <BrandLogo className="brand-logo" size={44} />
-                        <h1 className="brand-title">TicTacToe</h1>
+                        <h1 className="arcade-brand-text brand-title">TicTacToe</h1>
                     </div>
                 </div>
 
-                <article className="login-box">
+                <article className="arcade-card">
                     <header className="auth-header">
                         <h2 className="top-text">Create your account</h2>
                     </header>
@@ -44,7 +44,7 @@ export default function Signup() {
                                 enterKeyHint="next"
                                 placeholder="Enter your username"
                                 required
-                                className="input-field"
+                                className="arcade-input"
                             />
                         </div>
 
@@ -64,7 +64,7 @@ export default function Signup() {
                                 enterKeyHint="next"
                                 placeholder="Enter email"
                                 required
-                                className="input-field"
+                                className="arcade-input"
                             />
                         </div>
 
@@ -81,7 +81,7 @@ export default function Signup() {
                                     enterKeyHint="done"
                                     placeholder="Enter your password"
                                     required
-                                    className="input-field input-field--password"
+                                    className="arcade-input input-field--password"
                                 />
                                 <button
                                     type="button"
@@ -95,7 +95,7 @@ export default function Signup() {
                             </div>
                         </div>
 
-                        <button type="submit" className="login-btn">
+                        <button type="submit" className="arcade-btn login-btn">
                             SignUp
                         </button>
                     </Form>

@@ -1,39 +1,119 @@
-import { useId, useState } from "react";
+import { useId, useState} from "react";
 import {
     GamepadIcon,
     PlusCircleIcon,
     SearchIcon,
 } from "../../assets/DashboardIcons";
 
+import { backendUrl } from "../../api"
+import { get_token, delete_token } from "../../api2";
+import { useNavigate , useRevalidator } from "react-router-dom";
+
+export default function ActiveRooms({ active_match = [] }) {
 
 
-function generateRoomCode() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let code = "";
-    for (let i = 0; i < 5; i += 1) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return code;
-}
-
-export default function ActiveRooms({ initialRooms = null }) {
-    const [rooms, setRooms] = useState(initialRooms);
-    const [searchQuery, setSearchQuery] = useState("");
     const roomSearchId = useId();
+    const navigate = useNavigate()
+    const [error, setError] = useState("")
+    const revalidator = useRevalidator() // reloads loaders
 
-    const normalizedQuery = searchQuery.trim().toUpperCase().replace("#", "");
-    const visibleRooms = normalizedQuery
-        ? rooms.filter((room) => room.code.includes(normalizedQuery))
-        : rooms;
 
-    const handleCreateRoom = () => {
-        const code = generateRoomCode();
-        setRooms((prev) => [
-            { code, players: "1/2 Players", full: false, isNew: true },
-            ...prev,
-        ]);
-    };
+    async function createRoom() {
+        setError("")
 
+        const token = get_token()
+
+        if (!token) {
+            navigate("/")
+            return
+        }
+
+        let res
+        try {
+            res = await fetch(`${backendUrl}/game/create_game`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            )
+
+            if (res.status === 401) {
+                delete_token()
+                navigate("/")
+                return
+            }
+
+            const data = await res.json().catch(() => ({}))
+
+            if (!res.ok) {
+                const message = typeof data.detail === "string" ? data.detail : "Request failed."
+                setError(message)
+                revalidator.revalidate()
+                return
+            }
+
+            const match_code = data.match_id
+
+            navigate(`/lobby/${match_code}`)
+
+        } catch (error) {
+            console.error(error)
+            setError("Network error. Please check your connection.")
+        }
+    }
+
+    async function joinRoom(match_id) {
+
+        setError("")
+
+        const token = get_token()
+
+        if (!token) {
+            navigate("/")
+            return
+        }
+
+        let res
+
+        try {
+            res = await fetch(`${backendUrl}/game/join_game/${match_id}`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            )
+
+            if (res.status === 401) {
+                delete_token()
+                navigate("/")
+                return
+            }
+
+            const data = await res.json().catch(() => ({}))
+
+            if (!res.ok) {
+                const message = typeof data.detail === "string" ? data.detail : "Request failed"
+                setError(message)
+                revalidator.revalidate()
+                return
+            }
+
+            const match_code = data.match_id
+
+            navigate(`/arena/${match_code}`)
+
+
+        } catch (error) {
+            console.error(error)
+            setError("Network error. Please check your connection.")
+        }
+
+    }
+    
     return (
         <section>
             <article className="dash-card">
@@ -53,12 +133,18 @@ export default function ActiveRooms({ initialRooms = null }) {
                     <button
                         type="button"
                         className="dash-create-room-btn"
-                        onClick={handleCreateRoom}
+                        onClick={createRoom}
                     >
                         <PlusCircleIcon size={20} />
                         <span>Create Room</span>
                     </button>
                 </header>
+
+                {error && (
+                    <p role="alert" className="dash-room-error">
+                        {error}
+                    </p>
+                )}
 
                 <label htmlFor={roomSearchId} className="dash-search-label">
                     <span className="dash-sr-only">Search by room code</span>
@@ -68,21 +154,20 @@ export default function ActiveRooms({ initialRooms = null }) {
                     <input
                         id={roomSearchId}
                         type="search"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        // value={searchQuery}
+                        // onChange={(e) => setSearchQuery(e.target.value)}
                         autoCorrect="off"
-                        autoCapitalize="characters"
                         spellCheck={false}
-                        placeholder="Search by room code (e.g. X7K9P)"
+                        placeholder="Search by room code (e.g. 1000)"
                         className="dash-search-input"
                     />
                 </label>
 
                 <div className="dash-rooms-grid">
-                    {visibleRooms.length > 0 ? (
-                        visibleRooms.map((room) => (
+                    {active_match.length > 0 ? (
+                        active_match.map((room) => (
                             <div
-                                key={room.code}
+                                key={room.match_id}
                                 className={
                                     room.isNew
                                         ? "dash-room-card dash-room-card--new"
@@ -91,16 +176,18 @@ export default function ActiveRooms({ initialRooms = null }) {
                             >
                                 <div className="dash-room-info">
                                     <span className="dash-room-code">
-                                        ROOM #{room.code}
+                                        ROOM #{room.match_id}
                                     </span>
                                     <span className="dash-room-players">
-                                        {room.players}
+                                        {room.player1?.username}
+
                                     </span>
                                 </div>
                                 <button
                                     type="button"
                                     disabled={room.full}
                                     className="dash-join-btn"
+                                    onClick={() => joinRoom(room.match_id)}
                                 >
                                     {room.full ? "Full" : "Join"}
                                 </button>
@@ -108,7 +195,7 @@ export default function ActiveRooms({ initialRooms = null }) {
                         ))
                     ) : (
                         <p className="dash-empty-state">
-                            No rooms match &ldquo;{searchQuery}&rdquo;.
+                            No active rooms available
                         </p>
                     )}
                 </div>

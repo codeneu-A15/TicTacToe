@@ -13,14 +13,9 @@ import Lobby from './Pages/Lobby'
 import ForgotPassword from './Pages/ForgotPassword'
 import SignUp from './Pages/Signup'
 import ProtectedRoutes from './Pages/ProtectedRoutes'
-import { loginAction, createUserAction , fetchFunc} from './api'
+import { loginAction, createUserAction , getData} from './api'
 import ErrorPage from './Pages/Error'
 
-
-
-const option = {
-   headers : {'Content-Type' : 'application/json'}
-}
 
 const router = createBrowserRouter(createRoutesFromElements(
     <Route path='/' element={<Layout />} errorElement={<ErrorPage/>}>
@@ -41,11 +36,11 @@ const router = createBrowserRouter(createRoutesFromElements(
 
       <Route 
       element={<ProtectedRoutes />}
-      loader={() => fetchFunc("/auth/verify_token")}>
+      loader={() => getData("/auth/verify_token")}>
 
           <Route
             path="user"
-            loader={() => fetchFunc("/u/dashboard" , option)}
+            loader={() => getData("/u/dashboard_data")}
             element={<Dashboard />}/>
 
         
@@ -55,7 +50,7 @@ const router = createBrowserRouter(createRoutesFromElements(
           element={<Arena />}/>
 
         <Route
-          path="lobby"
+          path="lobby/:matchId"
           // loader={matchLoader}
           element={<Lobby />}/>
 

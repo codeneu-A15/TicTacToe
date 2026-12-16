@@ -1,4 +1,5 @@
 from fastapi import APIRouter , Depends 
+from starlette import status
 from typing import Annotated
 from models import User , Status ,Match
 from Routers.dependency.security import get_current_user
@@ -37,6 +38,7 @@ class MatchHistory(BaseModel):
 class LeaderBoardResponseModel(BaseModel):
     username : str
     wins : int
+    win_rate : float
 
 class ActiveMatchListModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -53,7 +55,7 @@ class DashboardDataModel(BaseModel):
     
 
 
-@router.get("/dashboard_data" , response_model=DashboardDataModel)
+@router.get("/dashboard_data" , response_model=DashboardDataModel ,status_code=status.HTTP_200_OK)
 def get_dashboard_data(user : user_dependency , db : db_dependency):
 
     match_played = or_(Match.player1_id == user.user_id , Match.player2_id == user.user_id)
@@ -81,21 +83,28 @@ def get_dashboard_data(user : user_dependency , db : db_dependency):
     match_list = db.scalars(select(Match).where(match_played , completed).order_by(Match.match_id.desc()).limit(20)).all()
 
 
-    has_winner = Match.status.in_([Status.COMPLETED , Status.FORFEITED])
+    wins_col = func.count().filter(Match.winner_id == User.user_id).label("wins")
 
     data = (
-            select(User.username , func.count(Match.winner_id).label("wins")).where(has_winner).limit(10)
-            .join(Match , Match.winner_id==User.user_id)
-            .group_by(User.username)
-            .order_by(func.count(Match.winner_id).desc())
+    select(
+        User.username,
+        wins_col,
+        func.count(Match.match_id).label("total"),
     )
+    .join(Match, or_(Match.player1_id == User.user_id, Match.player2_id == User.user_id))
+    .where(completed)
+    .group_by(User.user_id, User.username)
+    .order_by(wins_col.desc())
+    .limit(10)
+)
 
     leaderboard_data = db.execute(data).all()
 
     match_leaderboard = [
          {
              "username" : row.username , 
-             "wins" : row.wins
+             "wins" : row.wins,
+             "win_rate" : round((row.wins/row.total)*100 , 2) if row.total else 0.0
          }
         for row in leaderboard_data 
     ]
@@ -105,7 +114,7 @@ def get_dashboard_data(user : user_dependency , db : db_dependency):
 
     active_match = db.scalars(
        select(Match)
-       .options(joinedload(Match.player1)) #without this on loading each match one more query goes for
+       .options(joinedload(Match.player1)) # without this on loading each match one more query goes for
        .where(active_match_data)           # player info...instead loads player1 column intially
        .order_by(Match.match_id.desc()).limit(20)
     ).all()
@@ -119,8 +128,3 @@ def get_dashboard_data(user : user_dependency , db : db_dependency):
             "leaderboard_data" :  match_leaderboard ,
             "active_match" :  active_match
             }
-
-
-
-
-

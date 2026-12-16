@@ -12,18 +12,18 @@ export default function Login() {
     const passwordId = useId();
 
     return (
-        <main className="auth-page">
+        <main className="arcade-page arcade-page--centered">
             <AuthBgPattern />
 
             <div className="auth-stage">
                 <div className="brand-wrap">
-                    <div className="brand-badge">
+                    <div className="arcade-brand-badge">
                         <BrandLogo className="brand-logo" size={44} />
-                        <p className="brand-title">TicTacToe</p>
+                        <p className="arcade-brand-text brand-title">TicTacToe</p>
                     </div>
                 </div>
 
-                <section className="login-box" aria-labelledby={headingId}>
+                <section className="arcade-card" aria-labelledby={headingId}>
                     <div className="auth-header">
                         <h1 id={headingId} className="top-text">
                             Welcome Back!
@@ -47,7 +47,7 @@ export default function Login() {
                                 enterKeyHint="next"
                                 placeholder="Enter your username"
                                 required
-                                className="input-field"
+                                className="arcade-input"
                             />
                         </div>
 
@@ -64,12 +64,12 @@ export default function Login() {
                                     enterKeyHint="done"
                                     placeholder="Enter your password"
                                     required
-                                    className="input-field input-field--password"
+                                    className="arcade-input input-field--password"
                                 />
                                 <button
                                     type="button"
                                     className="toggle-password-btn"
-                                    aria-label="Show password"
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
                                     aria-pressed={showPassword}
                                     onClick={() => setShowPassword((prev) => !prev)}
                                 >
@@ -84,7 +84,7 @@ export default function Login() {
                             </Link>
                         </div>
 
-                        <button type="submit" className="login-btn">
+                        <button type="submit" className="arcade-btn login-btn">
                             Login
                         </button>
                     </Form>

@@ -2,62 +2,63 @@ import { redirect } from "react-router-dom"
 import { delete_token, get_token, set_token } from "./api2"
 
 
-const backendUrl="http://127.0.0.1:8000"
+export const backendUrl = "http://127.0.0.1:8000"
 
 
 
-export async function fetchFunc(url , options = {}){
-     const token = get_token()
+export async function getData(url) {
+    const token = get_token();
 
-     if(!token){
-        throw redirect("/")
-     }
-      
-     let res
-     try{
-         res = await fetch(`${backendUrl}${url}` ,{ 
-            ...options , 
-            headers : {
-                ...options.headers , 
-                Authorization : `Bearer ${token}` 
-            }
-     })
-    }catch {
-        throw new Response("Server unreachable", { status: 503 })
+    if (!token) {
+        throw redirect('/');
     }
 
-    if(res.status === 401){
-        delete_token()
-        throw redirect("/")
+    let res;
+    try {
+        res = await fetch(`${backendUrl}${url}`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+    } catch {
+        throw new Response("Server unreachable", { status: 503 });
     }
 
-    if(!res.ok){
-        throw new Response("Request failed", { status: res.status })
+    if (res.status === 401) {
+        delete_token();
+        throw redirect("/");
     }
 
-    return res.json()     
+    if (!res.ok) {
+        throw new Response("Request failed", { status: res.status });
+    }
+
+    const data = await res.json()
+    console.log(data)
+
+    return data;
 }
 
 
-
-export async function loginAction({ request } ) {
+export async function loginAction({ request }) {
 
     const formData = await request.formData()
 
 
-    const res = await fetch(`${backendUrl}/auth/token` , 
-           {
-            method : 'POST' , 
-            body : new URLSearchParams({
-                "username" : formData.get("username") ,
-                "password" : formData.get("password")
-            }) ,
-            headers : {'Content-Type' : 'application/x-www-form-urlencoded'}
-           }
+    const res = await fetch(`${backendUrl}/auth/token`,
+        {
+            method: 'POST',
+            body: new URLSearchParams({
+                "username": formData.get("username"),
+                "password": formData.get("password")
+            }),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        }
     )
 
-    if(!res.ok){
-        return {error : `HTTP error! status: ${res.status}`}
+    if (!res.ok) {
+        return { error: `HTTP error! status: ${res.status}` }
     }
 
     const data = await res.json()
@@ -68,23 +69,25 @@ export async function loginAction({ request } ) {
 
 }
 
+
+
 export async function createUserAction({ request }) {
     const formData = await request.formData()
 
-    const res = await fetch(`${backendUrl}/auth/create_user` , 
+    const res = await fetch(`${backendUrl}/auth/create_user`,
         {
-            method : 'POST' , 
-            body : JSON.stringify({
-                     "username" : formData.get("username") , 
-                     "email" : formData.get("email"),
-                     "password" : formData.get("password")
-                }) , 
-            headers : {'Content-Type' : 'application/json'}
+            method: 'POST',
+            body: JSON.stringify({
+                "username": formData.get("username"),
+                "email": formData.get("email"),
+                "password": formData.get("password")
+            }),
+            headers: { 'Content-Type': 'application/json' }
         }
     )
 
-    if(!res.ok){
-        return {error : `HTTP error! status: ${res.status}`}
+    if (!res.ok) {
+        return { error: `HTTP error! status: ${res.status}` }
     }
 
     const data = await res.json()
@@ -92,15 +95,4 @@ export async function createUserAction({ request }) {
     console.log(data)
 
     return redirect('/')
-}
-
-export async function dashboardData() {
-    const token = get_token()
-
-    if(!token){
-        throw redirect("/")
-    }
-
-
-
 }

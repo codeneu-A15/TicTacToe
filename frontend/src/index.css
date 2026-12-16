@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+:root {
+    --electric-violet: #BE03FD;
+    --arcade-gold: #FFC82C;
+    --on-arcade-gold: #29074C;
+    --deep-plum: #29074C;
+    --on-deep-plum: #FFFFFF;
+    --light-primary: #75009D;
+    --light-on-primary: #FFFFFF;
+    --light-surface: #FFFFFF;
+    --light-on-surface: #1F1731;
+    --light-surface-container: #F9EDFF;
+    --light-on-surface-variant: #4B425F;
+    --light-outline: #B2A6C7;
+    --light-outline-variant: #EADDFF;
+    --light-error: #BA1A1A;
+    --light-on-error: #FFFFFF;
+
+    --radius-sm: 6px;
+    --radius-md: 16px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 9999px;
+
+    --shadow-card: 0 25px 50px -12px rgba(41, 7, 76, 0.35);
+    --shadow-badge: 0 20px 25px -5px rgba(41, 7, 76, 0.3), 0 8px 10px -6px rgba(41, 7, 76, 0.2);
+    --shadow-btn: 0 4px 6px -1px rgba(41, 7, 76, 0.2), 0 2px 4px -2px rgba(41, 7, 76, 0.12);
+    --transition-fast: 120ms ease-out;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Fredoka', sans-serif;
+    color: var(--light-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.arcade-page {
+    position: relative;
+    min-height: 100dvh;
+    width: 100%;
+    background-color: var(--electric-violet);
+    color: var(--light-on-surface);
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+}
+
+.arcade-page--centered {
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+}
+
+.arcade-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 24px;
+    border-radius: var(--radius-lg);
+    background-color: var(--deep-plum);
+    border: 4px solid var(--light-surface);
+    box-shadow: var(--shadow-badge);
+}
+
+.arcade-brand-text {
+    margin: 0;
+    font-family: inherit;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--arcade-gold);
+    user-select: none;
+}
+
+.arcade-card {
+    width: 100%;
+    background-color: var(--light-surface);
+    color: var(--light-on-surface);
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    border: 4px solid var(--light-outline-variant);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.arcade-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 14px 28px;
+    border-radius: var(--radius-pill);
+    background-color: var(--arcade-gold);
+    color: var(--on-arcade-gold);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    border-bottom: 4px solid var(--deep-plum);
+    box-shadow: var(--shadow-btn);
+    cursor: pointer;
+    transition: transform var(--transition-fast), filter var(--transition-fast), border-bottom-width var(--transition-fast);
+}
+
+.arcade-btn:hover {
+    filter: brightness(1.05);
+}
+
+.arcade-btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+}
+
+.arcade-btn:focus-visible {
+    outline: 2px solid var(--light-primary);
+    outline-offset: 2px;
+}
+
+.arcade-btn--light-border {
+    border-bottom-color: var(--light-surface);
+}
+
+.arcade-btn--light-border:focus-visible {
+    outline-color: var(--light-surface);
+}
+
+.arcade-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 16px 24px;
+    border-radius: var(--radius-md);
+    background-color: var(--light-surface-container);
+    border: 2px solid var(--light-outline);
+    color: var(--light-on-surface);
+    font-family: inherit;
+    font-size: max(1rem, 1em);
+    line-height: 24px;
+    font-weight: 500;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.arcade-input::placeholder {
+    color: var(--light-on-surface-variant);
+    opacity: 1;
+}
+
+.arcade-input:focus {
+    background-color: var(--light-surface);
+    border-color: var(--light-primary);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--light-outline-variant);
+}
+
+.arcade-input:focus-visible {
+    outline: 2px solid var(--light-primary);
+    outline-offset: 2px;
+}
+
+.sr-only:where(:not(:focus-within, :active)),
+.dash-sr-only:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+@media (max-width: 480px) {
+    .arcade-page--centered {
+        padding: 32px 16px;
+    }
+
+    .arcade-card {
+        padding: 24px 20px;
+    }
+}
+
+@media (pointer: coarse) {
+    .arcade-btn,
+    .arcade-input {
+        min-height: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arcade-btn,
+    .arcade-input {
+        transition: none;
+    }
+}

@@ -17,7 +17,7 @@ export default function History({ matches = null }) {
                 </header>
 
                 <div className="dash-history-list">
-                    {!matches ? "No match played" : matches.map((item) => (
+                    {!matches?.length ? "No matches played" : matches.map((item) => (
                         <div key={item.id ?? item.match_id} className="dash-history-item">
                             <div className="dash-history-meta">
                                 <span className="dash-history-opponent">

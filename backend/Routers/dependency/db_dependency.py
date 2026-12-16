@@ -8,9 +8,6 @@ def get_db():
     with SessionLocal() as db:
         yield db
 
-   
 
 db_dependency = Annotated[Session , Depends(get_db)]
-
-
-        
+  

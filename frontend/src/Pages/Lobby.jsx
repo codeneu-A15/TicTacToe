@@ -1,94 +1,114 @@
-import './Lobby.css'
+import { useEffect, useId, useState } from "react";
+import AuthBgPattern from "../assets/AuthBgPattern";
+import BrandLogo from "../assets/BrandLogo";
+import ClashingSwords from "../assets/ClashingSwords";
+import { ClockIcon, CloseIcon } from "../assets/LobbyIcons";
+import SquareDotLoader from "../assets/SquareDotLoader";
+import "./Lobby.css";
+import { useNavigate, useParams} from "react-router-dom";
+import { get_token , delete_token} from "../api2";
+import { backendUrl } from "../api";
 
-export default function Lobby()
-{
-    return(
-        <main className="lobby-container">
-            <header className="lobby-header">
-                <div>
-                    <p className="lobby-kicker">GAME LOBBY</p>
-                    <h1 className="lobby-title">Find your next opponent</h1>
-                    <p className="lobby-subtitle">
-                        Join an active match or create a new game to get started.
-                    </p>
-                </div>
-                <div className="lobby-online">
-                    <span className="online-dot" />
-                    <span>12 players online</span>
-                </div>
-            </header>
+function formatElapsedTime(totalSeconds) {
+    const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+    const secs = String(totalSeconds % 60).padStart(2, "0");
+    return `${mins}:${secs}`;
+}
 
-            <div className="lobby-grid">
-                <section className="matches-panel" aria-labelledby="active-matches-title">
-                    <div className="panel-heading">
-                        <div>
-                            <p className="section-kicker">AVAILABLE NOW</p>
-                            <h2 id="active-matches-title">Active matches</h2>
-                        </div>
-                        <span className="match-count">3 OPEN</span>
+
+export default function Lobby() {
+    const [elapsedSeconds, setElapsedSeconds] = useState(0);
+    const [error , setError] = useState("")
+    const statusHeadingId = useId()
+    const { matchId } = useParams()
+    const navigate = useNavigate()
+
+
+    async function exitLobby() {
+        const token = get_token()
+
+        if(!token){
+            navigate("/")
+            return;
+        }
+    
+        let res
+        try{
+            res = await fetch(`${backendUrl}/game/matches/${matchId}/cancel` , 
+                  {
+                    method : 'DELETE' , 
+                    headers : {
+                        Authorization: `Bearer ${token}`,
+                    }
+                  }
+            )
+
+            if (res.status === 401) {
+                delete_token()
+                navigate("/")
+                return
+            }
+
+            const data = await res.json().catch(() => ({}))
+
+            if (!res.ok) {
+                const message = typeof data.detail === "string" ? data.detail : "Request failed."
+                setError(message)
+                return 
+            }
+
+            navigate("/user")
+            
+        }catch (error) {
+            console.error(error)
+            setError("Network error. Please check your connection.")
+        }
+    }
+
+    useEffect(() => {
+        const timerId = window.setInterval(() => {
+            setElapsedSeconds((prev) => prev + 1);
+        }, 1000);
+
+        return () => window.clearInterval(timerId);
+    }, []);
+
+    return (
+        <main className="arcade-page arcade-page--centered">
+            <AuthBgPattern />
+
+            <div className="lobby-stage">
+                <div className="arcade-brand-badge">
+                    <BrandLogo className="lobby-brand-logo" size={40} />
+                    <span className="arcade-brand-text">TicTacToe</span>
+                </div>
+
+                <div className="lobby-swords-wrap">
+                    <ClashingSwords />
+                </div>
+
+                <section className="arcade-card lobby-card" aria-labelledby={statusHeadingId}>
+                    <div className="lobby-status-row">
+                        <SquareDotLoader />
+                        <h1 id={statusHeadingId} className="lobby-status-title">
+                            Searching for opponent
+                        </h1>
                     </div>
 
-                    <div className="match-list">
-                        <article className="match-card">
-                            <div className="match-player">
-                                <span className="player-avatar avatar-purple">A</span>
-                                <div>
-                                    <h3>Alex Morgan</h3>
-                                    <p>Ranked match</p>
-                                </div>
-                            </div>
-                            <div className="match-meta">
-                                <span className="match-symbol">X</span>
-                                <span className="match-separator">VS</span>
-                                <span className="match-symbol match-symbol-muted">?</span>
-                            </div>
-                            <button className="join-button" type="button">Join match</button>
-                        </article>
-
-                        <article className="match-card">
-                            <div className="match-player">
-                                <span className="player-avatar avatar-blue">J</span>
-                                <div>
-                                    <h3>Jordan Lee</h3>
-                                    <p>Casual match</p>
-                                </div>
-                            </div>
-                            <div className="match-meta">
-                                <span className="match-symbol">O</span>
-                                <span className="match-separator">VS</span>
-                                <span className="match-symbol match-symbol-muted">?</span>
-                            </div>
-                            <button className="join-button" type="button">Join match</button>
-                        </article>
-
-                        <article className="match-card">
-                            <div className="match-player">
-                                <span className="player-avatar avatar-orange">S</span>
-                                <div>
-                                    <h3>Sam Rivera</h3>
-                                    <p>Casual match</p>
-                                </div>
-                            </div>
-                            <div className="match-meta">
-                                <span className="match-symbol">X</span>
-                                <span className="match-separator">VS</span>
-                                <span className="match-symbol match-symbol-muted">?</span>
-                            </div>
-                            <button className="join-button" type="button">Join match</button>
-                        </article>
+                    <div className="lobby-timer-pill">
+                        <ClockIcon className="lobby-timer-icon" size={20} />
+                        <span className="lobby-timer-label">Waiting time:</span>
+                        <span className="lobby-timer-value">
+                            {formatElapsedTime(elapsedSeconds)}
+                        </span>
                     </div>
+
+                    <button className="arcade-btn arcade-btn--light-border" onClick={exitLobby}>
+                        <CloseIcon className="lobby-cancel-icon" size={20} />
+                        <span>Cancel Search</span>
+                    </button>
                 </section>
-
-                <aside className="create-panel">
-                    <div className="create-icon" aria-hidden="true">+</div>
-                    <p className="section-kicker">PLAY YOUR WAY</p>
-                    <h2>Create a game</h2>
-                    <p>
-                        Start a new match and wait for an opponent to join your lobby.
-                    </p>
-                    <button className="create-button" type="button">Create game</button>
-                </aside>
             </div>
         </main>
-    )
+    );
 }
