@@ -6,6 +6,5 @@ export const  TicTacToe = () => {
      
     const [board]  = useState(IntitalArray())
 
-
     return{ board }
 }

@@ -51,7 +51,6 @@ const router = createBrowserRouter(createRoutesFromElements(
 
         <Route
           path="lobby/:matchId"
-          // loader={matchLoader}
           element={<Lobby />}/>
 
       </Route>

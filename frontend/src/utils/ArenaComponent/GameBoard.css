@@ -1,80 +1,135 @@
-
-.game-board-panel {
-    width: min(31.25rem, 100%);
-    margin: 0 auto;
-    padding: clamp(0.75rem, 2.2vw, 1.25rem);
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: clamp(1.2rem, 2.6vw, 1.6rem);
-    box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.25);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+.arena-board-card {
+    max-width: 512px;
+    align-items: center;
+    gap: 24px;
 }
 
-.game-board {
+.arena-turn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 8px 32px;
+    border-radius: var(--radius-pill);
+    background-color: var(--deep-plum);
+    color: var(--on-deep-plum);
+    box-shadow: 0 1px 3px rgba(41, 7, 76, 0.2);
+}
+
+.arena-turn-bolt {
+    color: var(--arcade-gold);
+    flex-shrink: 0;
+    display: block;
+}
+
+.arena-turn-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    color: var(--on-deep-plum);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.arena-board {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(0.5rem, 1.4vw, 0.875rem);
-    width: 100%;
-    aspect-ratio: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
 }
 
-.board-cells {
-    width: 100%;
+.arena-cell {
+    width: clamp(68px, 21vw, 112px);
     aspect-ratio: 1;
-    min-width: 0;
+    min-block-size: 44px;
+    min-inline-size: 44px;
     padding: 0;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: clamp(0.8rem, 1.8vw, 1.15rem);
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.8));
-    color: #f8fafc;
-    font-size: clamp(1.6rem, 7vw, 3.2rem);
-    font-weight: 800;
+    border-radius: var(--radius-lg);
+    background-color: var(--light-surface-container);
+    border: 4px solid var(--light-outline);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.board-cells:hover {
-    transform: translateY(-0.125rem) scale(1.01);
-    border-color: rgba(125, 211, 252, 0.42);
-    box-shadow: 0 0.625rem 1.125rem rgba(14, 116, 144, 0.18);
+.arena-cell:hover:not(:disabled) {
+    border-color: var(--light-primary);
 }
 
-.board-cells:active {
-    transform: scale(0.98);
+.arena-cell:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
-.board-cells:focus-visible {
-    outline: 0.125rem solid #7dd3fc;
-    outline-offset: 0.125rem;
+.arena-cell:focus-visible {
+    outline: 3px solid var(--light-primary);
+    outline-offset: 2px;
 }
 
-.board-cells.x-mark {
-    color: #7dd3fc;
-    background: linear-gradient(180deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.8));
-    animation: mark-pop 0.25s ease-out;
+.arena-cell:disabled {
+    cursor: default;
 }
 
-.board-cells.o-mark {
-    color: #f9a8d4;
-    background: linear-gradient(180deg, rgba(168, 85, 247, 0.16), rgba(15, 23, 42, 0.8));
-    animation: mark-pop 0.25s ease-out;
+.arena-cell--win {
+    background-color: var(--arcade-gold);
+    border-color: var(--deep-plum);
 }
 
-@keyframes mark-pop {
-    0% { transform: scale(0.6); opacity: 0; }
-    70% { transform: scale(1.06); }
-    100% { transform: scale(1); opacity: 1; }
+.arena-cell-mark {
+    width: 48px;
+    height: 48px;
+    display: block;
+    animation: arena-mark-pop 160ms ease-out;
 }
 
-@media (max-width: 48em) {
-    .game-board-panel {
-        width: 100%;
-        padding: clamp(0.6rem, 2.5vw, 1rem);
-        border-radius: clamp(1rem, 3vw, 1.3rem);
+.arena-cell-mark--x {
+    color: var(--deep-plum);
+}
+
+.arena-cell-mark--o {
+    color: var(--light-primary);
+}
+
+@keyframes arena-mark-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .arena-turn-pill {
+        padding: 8px 20px;
+    }
+
+    .arena-turn-title {
+        font-size: 22px;
+        line-height: 28px;
+    }
+
+    .arena-board {
+        gap: 12px;
+    }
+
+    .arena-cell-mark {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arena-cell {
+        transition: none;
+    }
+
+    .arena-cell-mark {
+        animation: none;
     }
 }

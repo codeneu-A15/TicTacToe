@@ -1,0 +1,146 @@
+.arena-result-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(448px, calc(100vw - 32px));
+    border: none;
+    background: transparent;
+    overflow: visible;
+}
+
+.arena-result-dialog:not([open]) {
+    display: none;
+}
+
+.arena-result-dialog::backdrop {
+    background-color: rgba(41, 7, 76, 0.75);
+}
+
+.arena-result-card {
+    width: 100%;
+    background-color: var(--light-surface);
+    color: var(--light-on-surface);
+    border-radius: var(--radius-xl);
+    border: 4px solid var(--arcade-gold);
+    box-shadow: var(--shadow-card);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+}
+
+.arena-result-badge {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-pill);
+    border: 4px solid var(--deep-plum);
+    box-shadow: 0 4px 10px rgba(41, 7, 76, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.arena-result-badge--win {
+    background-color: var(--arcade-gold);
+    color: var(--on-arcade-gold);
+}
+
+.arena-result-badge--loss {
+    background-color: var(--light-error);
+    color: var(--light-on-error);
+}
+
+.arena-result-badge--draw {
+    background-color: var(--light-surface-container);
+    color: var(--light-primary);
+}
+
+.arena-result-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.arena-result-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+    color: var(--deep-plum);
+    text-wrap: balance;
+}
+
+.arena-result-subtitle {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--light-on-surface-variant);
+    text-wrap: pretty;
+}
+
+.arena-result-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.arena-result-btn {
+    width: 100%;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: var(--radius-lg);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity var(--transition-fast), border-color var(--transition-fast);
+}
+
+.arena-result-btn:focus-visible {
+    outline: 3px solid var(--light-primary);
+    outline-offset: 2px;
+}
+
+.arena-result-btn--primary {
+    background-color: var(--arcade-gold);
+    color: var(--on-arcade-gold);
+    border: 2px solid var(--deep-plum);
+    box-shadow: var(--shadow-btn);
+}
+
+.arena-result-btn--primary:hover {
+    opacity: 0.94;
+}
+
+.arena-result-btn--secondary {
+    background-color: var(--light-surface-container);
+    color: var(--light-on-surface);
+    border: 2px solid var(--light-outline);
+}
+
+.arena-result-btn--secondary:hover {
+    border-color: var(--light-primary);
+}
+
+@media (max-width: 480px) {
+    .arena-result-card {
+        padding: 24px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arena-result-btn {
+        transition: none;
+    }
+}

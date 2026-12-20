@@ -20,6 +20,7 @@ class TicTacToe:
         self.current_turn = "X"
         self.board = [None]*9
         self.winner = None
+        self.winning_line = []
 
     def check_winner(self) -> bool:   
 
@@ -29,6 +30,7 @@ class TicTacToe:
         for x in self.winning_combination: 
             if self.board[x[0]] == self.board[x[1]] and self.board[x[1]] == self.board[x[2]] \
                 and self.board[x[0]] is not None:
+                self.winning_line = [x[0] , x[1] , x[2]]
                 return True
 
         if None not in self.board:
@@ -59,7 +61,8 @@ class TicTacToe:
         return {
             "board" : self.board,
             "current_turn" : self.current_turn , 
-            "winner" : self.winner
+            "winner" : self.winner,
+            "winning_line" : self.winning_line
         }
 
         

@@ -5,8 +5,8 @@ import ClashingSwords from "../assets/ClashingSwords";
 import { ClockIcon, CloseIcon } from "../assets/LobbyIcons";
 import SquareDotLoader from "../assets/SquareDotLoader";
 import "./Lobby.css";
-import { useNavigate, useParams} from "react-router-dom";
-import { get_token , delete_token} from "../api2";
+import { useNavigate, useParams } from "react-router-dom";
+import { get_token, delete_token } from "../api2";
 import { backendUrl } from "../api";
 
 function formatElapsedTime(totalSeconds) {
@@ -18,7 +18,8 @@ function formatElapsedTime(totalSeconds) {
 
 export default function Lobby() {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
-    const [error , setError] = useState("")
+    const [isCancelling, setIsCancelling] = useState(false)
+    const [error, setError] = useState("")
     const statusHeadingId = useId()
     const { matchId } = useParams()
     const navigate = useNavigate()
@@ -26,24 +27,25 @@ export default function Lobby() {
 
     async function exitLobby() {
         const token = get_token()
-
-        if(!token){
+        setIsCancelling(true)
+        if (!token) {
             navigate("/")
             return;
         }
-    
+
         let res
-        try{
-            res = await fetch(`${backendUrl}/game/matches/${matchId}/cancel` , 
-                  {
-                    method : 'DELETE' , 
-                    headers : {
+        try {
+            res = await fetch(`${backendUrl}/game/matches/${matchId}/cancel`,
+                {
+                    method: 'DELETE',
+                    headers: {
                         Authorization: `Bearer ${token}`,
                     }
-                  }
+                }
             )
 
             if (res.status === 401) {
+                setIsCancelling(false)
                 delete_token()
                 navigate("/")
                 return
@@ -52,18 +54,96 @@ export default function Lobby() {
             const data = await res.json().catch(() => ({}))
 
             if (!res.ok) {
+                setIsCancelling(false)
                 const message = typeof data.detail === "string" ? data.detail : "Request failed."
                 setError(message)
-                return 
+                return
             }
-
+        
             navigate("/user")
-            
-        }catch (error) {
+
+        } catch (error) {
+            setIsCancelling(false)
             console.error(error)
             setError("Network error. Please check your connection.")
         }
     }
+
+
+    useEffect(() => {
+        if (isCancelling || !matchId) return
+
+        const controller = new AbortController()
+
+        const arenaConnect = async () => {
+            const token = get_token()
+            if (!token) {
+                navigate("/")
+                return;
+            }
+
+
+            let res
+
+            try {
+                res = await fetch(`${backendUrl}/game/matches/${matchId}`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        signal: controller.signal
+                    }
+                )
+
+                if (res.status === 401) {
+                    delete_token()
+                    navigate("/")
+                    return
+                }
+
+                if(res.status === 404){
+                   navigate("/user")
+                   return
+                }
+
+                const data = await res.json().catch(() => ({}))
+
+                if (!res.ok) {
+                    const message = typeof data.detail === "string" ? data.detail : "Request failed."
+                    setError(message)
+                    return
+                }
+
+                setError("")
+
+                if(data.status !== "waiting" && data.status !== "in_progress"){
+                    navigate("/user")
+                    return
+                }
+
+                if (data.status === "in_progress") {
+                    navigate(`/arena/${matchId}`)
+                    return
+                }
+
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error(error)
+                    setError("Network error. Please check your connection.")
+                }
+            }
+        }
+
+        arenaConnect()
+
+        const id = window.setInterval(arenaConnect, 2000)
+        return () => {
+            window.clearInterval(id)
+            controller.abort()
+        }
+    }, [matchId, navigate,isCancelling])
+
 
     useEffect(() => {
         const timerId = window.setInterval(() => {
@@ -72,6 +152,8 @@ export default function Lobby() {
 
         return () => window.clearInterval(timerId);
     }, []);
+
+
 
     return (
         <main className="arcade-page arcade-page--centered">
@@ -103,10 +185,11 @@ export default function Lobby() {
                         </span>
                     </div>
 
-                    <button className="arcade-btn arcade-btn--light-border" onClick={exitLobby}>
+                    <button className="arcade-btn arcade-btn--light-border" onClick={exitLobby} disabled={isCancelling}>
                         <CloseIcon className="lobby-cancel-icon" size={20} />
                         <span>Cancel Search</span>
                     </button>
+                    {error && <p role="alert">{error}</p>}
                 </section>
             </div>
         </main>

@@ -8,9 +8,10 @@ from models import User , Match , Status
 from Routers.dependency.db_dependency import db_dependency 
 from sqlalchemy.exc import OperationalError , SQLAlchemyError 
 from database import SessionLocal
-from sqlalchemy import select 
+from sqlalchemy import select , or_
+from sqlalchemy.orm import joinedload
 import logging
-
+from  Routers.user import Userinfo
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,16 @@ user_dependency = Annotated[User, Depends(get_current_user)]
 
 manager = ConnectionManager()
 
+    
+
+
+
+class GetMatchDataResponseModel(BaseModel):
+   model_config = ConfigDict(from_attributes=True)
+   match_id : int
+   status : Status
+   player1 : Userinfo 
+   player2 : Userinfo | None
 
 
 class CreateGameResponseModel(BaseModel):
@@ -84,6 +95,7 @@ def set_winner(match_id : int , match_win : str ,  isForfeited : bool = False):
             logger.exception("Failed to save result for match %s", match_id) 
 
 
+
 def websocket_security(token : str , match_id : int):
 
     with SessionLocal() as db:
@@ -93,6 +105,7 @@ def websocket_security(token : str , match_id : int):
 
         return user , match
     
+
 
 @router.post("/create_game" , status_code=status.HTTP_201_CREATED ,response_model=CreateGameResponseModel)
 def create_game(user : user_dependency ,db : db_dependency):
@@ -217,6 +230,37 @@ def cancel_search(match_id: Annotated[int , Path(gt=0)], user: user_dependency, 
             detail="An unexpected error occurred on the server.",
         ) from E
 
+
+@router.get("/matches/{match_id}" , response_model=GetMatchDataResponseModel , status_code=status.HTTP_200_OK)
+def get_match_data(match_id : Annotated[int , Path(gt=0)] , db : db_dependency , user : user_dependency):
+    try:
+
+        stmt=select(Match).where(match_id == Match.match_id , or_(Match.player1_id == user.user_id , Match.player2_id == user.user_id)) \
+                 .options(joinedload(Match.player1) , joinedload(Match.player2))
+        match_data = db.scalar(stmt)
+
+        if match_data is None:
+            raise HTTPException(status_code=404 ,detail= "Match not found")
+        
+        return match_data
+    
+    except HTTPException:
+        raise
+    
+    except OperationalError as OE:
+        logger.exception("Failed to get data because of db error for  match %s" , match_id)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Service temporarily unavailable. Please try again later.",
+        ) from OE
+
+    except Exception as E:
+        logger.exception("Caught error while getting data for match %s" , match_id)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred on the server.",
+        ) from E
+
     
     
 @router.websocket("/ws/{match_id}")  # don't put db dependency with database as the connection pool will remain open
@@ -256,7 +300,7 @@ async def websocketRoute(websocket : WebSocket , match_id : Annotated[int ,Path(
                msg =  adapter.validate_python(data)
 
             except ValidationError as e:
-                await websocket.send_json({"type": "error", "detail": e.errors()})
+                await websocket.send_json({"type": "error", "detail": e.errors()[0]["msg"]})
                 continue
 
             except ValueError:
@@ -309,3 +353,4 @@ async def websocketRoute(websocket : WebSocket , match_id : Annotated[int ,Path(
     finally:
 
             manager.disconnect(user_id =  user.user_id , gameId= str(match_id))
+
