@@ -35,9 +35,43 @@ export async function getData(url) {
     }
 
     const data = await res.json()
-    console.log(data)
 
     return data;
+}
+
+
+export async function createRoom() {
+    const token = get_token()
+
+    if (!token) {
+        return { ok: false, unauthorized: true }
+    }
+
+    try {
+        const res = await fetch(`${backendUrl}/game/create_game`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        })
+
+        if (res.status === 401) {
+            delete_token()
+            return { ok: false, unauthorized: true }
+        }
+
+        const data = await res.json().catch(() => ({}))
+
+        if (!res.ok) {
+            const message = typeof data.detail === "string" ? data.detail : "Request failed."
+            return { ok: false, error: message }
+        }
+
+        return { ok: true, matchId: data.match_id }
+    } catch (error) {
+        console.error(error)
+        return { ok: false, error: "Network error. Please check your connection." }
+    }
 }
 
 

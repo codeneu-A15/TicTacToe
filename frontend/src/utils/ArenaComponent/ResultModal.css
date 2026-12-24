@@ -119,8 +119,21 @@
     box-shadow: var(--shadow-btn);
 }
 
-.arena-result-btn--primary:hover {
+.arena-result-btn--primary:hover:not(:disabled) {
     opacity: 0.94;
+}
+
+.arena-result-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.arena-result-error {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--light-error);
 }
 
 .arena-result-btn--secondary {

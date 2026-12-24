@@ -7,12 +7,12 @@ import "./ResultModal.css";
 const OUTCOME_COPY = {
     win: {
         title: "You Win!",
-        defaultSubtitle: "TESTUSER (X) claimed the arena!",
+        defaultSubtitle: "You claimed the arena!",
         badgeClass: "arena-result-badge--win",
     },
     loss: {
         title: "You Lose!",
-        defaultSubtitle: "PixelFox (O) took this round.",
+        defaultSubtitle: "Your opponent took this round.",
         badgeClass: "arena-result-badge--loss",
     },
     draw: {
@@ -20,11 +20,18 @@ const OUTCOME_COPY = {
         defaultSubtitle: "Evenly matched — neither player yielded.",
         badgeClass: "arena-result-badge--draw",
     },
+    error: {
+        title: "Match Failed",
+        defaultSubtitle: "Something went wrong with this match.",
+        badgeClass: "arena-result-badge--loss",
+    },
 };
 
 export default function ResultModal({
     outcome = null,
     subtitle = "",
+    error = "",
+    isCreating = false,
     onPlayAgain,
     onClose,
 }) {
@@ -43,7 +50,7 @@ export default function ResultModal({
         }
     }, [outcome]);
 
-    const config = OUTCOME_COPY[outcome] ?? OUTCOME_COPY.win;
+    const config = OUTCOME_COPY[outcome] ?? OUTCOME_COPY.error;
     const displaySubtitle = subtitle || config.defaultSubtitle;
 
     return (
@@ -56,12 +63,12 @@ export default function ResultModal({
         >
             <div className="arena-result-card">
                 <div className={`arena-result-badge ${config.badgeClass}`} aria-hidden="true">
-                    {outcome === "loss" ? (
-                        <LossFaceIcon size={36} />
+                    {outcome === "win" ? (
+                        <TrophyIcon size={36} />
                     ) : outcome === "draw" ? (
                         <DrawIcon size={36} />
                     ) : (
-                        <TrophyIcon size={36} />
+                        <LossFaceIcon size={36} />
                     )}
                 </div>
 
@@ -75,13 +82,20 @@ export default function ResultModal({
                 </div>
 
                 <div className="arena-result-actions">
+                    {error && (
+                        <p role="alert" className="arena-result-error">
+                            {error}
+                        </p>
+                    )}
+
                     <button
                         type="button"
                         className="arena-result-btn arena-result-btn--primary"
                         onClick={onPlayAgain}
+                        disabled={isCreating}
                     >
                         <ReplayIcon size={20} />
-                        <span>Play Again</span>
+                        <span>{isCreating ? "Creating..." : "Play Again"}</span>
                     </button>
 
                     <Link

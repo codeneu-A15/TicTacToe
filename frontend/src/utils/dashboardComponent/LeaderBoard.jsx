@@ -34,7 +34,7 @@ export default function LeaderBoard({ rows = [] }) {
               </tr>
             </thead>
             <tbody>
-              {!rows.length ? "Data currently not available" : rows.map((row, index) => {
+              {!rows.length ? <tr><td colSpan={4}>Data currently not available</td></tr> : rows.map((row, index) => {
                 const rank = index + 1;
                 const player = row.username;
                 return (

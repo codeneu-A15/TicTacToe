@@ -5,7 +5,7 @@ import {
     SearchIcon,
 } from "../../assets/DashboardIcons";
 
-import { backendUrl } from "../../api"
+import { backendUrl, createRoom } from "../../api"
 import { get_token, delete_token } from "../../api2";
 import { useNavigate , useRevalidator } from "react-router-dom";
 
@@ -18,50 +18,22 @@ export default function ActiveRooms({ active_match = [] }) {
     const revalidator = useRevalidator() // reloads loaders
 
 
-    async function createRoom() {
+    async function handleCreateRoom() {
         setError("")
+        const result = await createRoom()
 
-        const token = get_token()
-
-        if (!token) {
+        if (result.unauthorized) {
             navigate("/")
             return
         }
 
-        let res
-        try {
-            res = await fetch(`${backendUrl}/game/create_game`,
-                {
-                    method: 'POST',
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            )
-
-            if (res.status === 401) {
-                delete_token()
-                navigate("/")
-                return
-            }
-
-            const data = await res.json().catch(() => ({}))
-
-            if (!res.ok) {
-                const message = typeof data.detail === "string" ? data.detail : "Request failed."
-                setError(message)
-                revalidator.revalidate()
-                return
-            }
-
-            const match_code = data.match_id
-
-            navigate(`/lobby/${match_code}`)
-
-        } catch (error) {
-            console.error(error)
-            setError("Network error. Please check your connection.")
+        if (!result.ok) {
+            setError(result.error)
+            revalidator.revalidate()
+            return
         }
+
+        navigate(`/lobby/${result.matchId}`)
     }
 
     async function joinRoom(match_id) {
@@ -133,7 +105,7 @@ export default function ActiveRooms({ active_match = [] }) {
                     <button
                         type="button"
                         className="dash-create-room-btn"
-                        onClick={createRoom}
+                        onClick={handleCreateRoom}
                     >
                         <PlusCircleIcon size={20} />
                         <span>Create Room</span>

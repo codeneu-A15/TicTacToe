@@ -47,7 +47,7 @@ export default function GameBoard({
                             type="button"
                             className={cellClasses}
                             disabled={disabled}
-                            onClick={onCellClick ? () => onCellClick(JSON.stringify({"index" : index})) : undefined}
+                            onClick={onCellClick ? () => onCellClick({ "index": index }) : undefined}
                             aria-label={`Row ${row} Column ${col}, ${val || "Empty"}`}
                         >
                             {val === "X" && (

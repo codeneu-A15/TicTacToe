@@ -46,7 +46,6 @@ const router = createBrowserRouter(createRoutesFromElements(
         
         <Route
           path="arena/:matchId"
-          //  loader={playLoader}
           element={<Arena />}/>
 
         <Route

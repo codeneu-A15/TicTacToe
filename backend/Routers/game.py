@@ -289,11 +289,12 @@ async def websocketRoute(websocket : WebSocket , match_id : Annotated[int ,Path(
 
     if not connection_result:
         return
-
+    
     try:
+        engine = manager.active_connections[str(match_id)]["engine"]
+        await websocket.send_json(engine.get_state())
         
         while True:
-
 
             try:
                data = await websocket.receive_json()  
@@ -306,9 +307,6 @@ async def websocketRoute(websocket : WebSocket , match_id : Annotated[int ,Path(
             except ValueError:
                 await websocket.send_json({"type" : "error" , "detail" : "Invalid data received"})
                 continue
-
-
-            engine = manager.active_connections[str(match_id)]["engine"]
 
             player_mark = "X" if user.user_id == match.player1_id else "O"
 
