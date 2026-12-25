@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Form, Link } from "react-router-dom";
+import { Form, Link, useActionData } from "react-router-dom";
 import AuthBgPattern from "../assets/AuthBgPattern";
 import BrandLogo from "../assets/BrandLogo";
 import PasswordEyeIcon from "../assets/PasswordEyeIcon";
@@ -7,6 +7,7 @@ import "./Login.css";
 
 export default function Signup() {
     const [showPassword, setShowPassword] = useState(false);
+    const actionData = useActionData();
     const usernameId = useId();
     const emailId = useId();
     const passwordId = useId();
@@ -94,6 +95,12 @@ export default function Signup() {
                                 </button>
                             </div>
                         </div>
+
+                        {actionData?.error && (
+                            <p role="alert" className="auth-error">
+                                {actionData.error}
+                            </p>
+                        )}
 
                         <button type="submit" className="arcade-btn login-btn">
                             SignUp

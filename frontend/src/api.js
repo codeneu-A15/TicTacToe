@@ -79,23 +79,31 @@ export async function loginAction({ request }) {
 
     const formData = await request.formData()
 
-
-    const res = await fetch(`${backendUrl}/auth/token`,
-        {
-            method: 'POST',
-            body: new URLSearchParams({
-                "username": formData.get("username"),
-                "password": formData.get("password")
-            }),
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-        }
-    )
-
-    if (!res.ok) {
-        return { error: `HTTP error! status: ${res.status}` }
+    let res
+    try {
+        res = await fetch(`${backendUrl}/auth/token`,
+            {
+                method: 'POST',
+                body: new URLSearchParams({
+                    "username": formData.get("username"),
+                    "password": formData.get("password")
+                }),
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            }
+        )
+    } catch (error) {
+        console.error(error)
+        return { error: "Network error. Please check your connection." }
     }
 
-    const data = await res.json()
+    const data = await res.json().catch(() => ({}))
+
+    if (!res.ok) {
+        const message = typeof data.detail === "string"
+            ? data.detail
+            : `Login failed (status: ${res.status})`
+        return { error: message }
+    }
 
     set_token(data.access_token)
 
@@ -108,25 +116,35 @@ export async function loginAction({ request }) {
 export async function createUserAction({ request }) {
     const formData = await request.formData()
 
-    const res = await fetch(`${backendUrl}/auth/create_user`,
-        {
-            method: 'POST',
-            body: JSON.stringify({
-                "username": formData.get("username"),
-                "email": formData.get("email"),
-                "password": formData.get("password")
-            }),
-            headers: { 'Content-Type': 'application/json' }
-        }
-    )
-
-    if (!res.ok) {
-        return { error: `HTTP error! status: ${res.status}` }
+    let res
+    try {
+        res = await fetch(`${backendUrl}/auth/create_user`,
+            {
+                method: 'POST',
+                body: JSON.stringify({
+                    "username": formData.get("username"),
+                    "email": formData.get("email"),
+                    "password": formData.get("password")
+                }),
+                headers: { 'Content-Type': 'application/json' }
+            }
+        )
+    } catch (error) {
+        console.error(error)
+        return { error: "Network error. Please check your connection." }
     }
 
-    const data = await res.json()
-
-    console.log(data)
+    const data = await res.json().catch(() => ({}))
+//
+    if (!res.ok) {
+        const message = typeof data.detail === "string"
+            ? data.detail
+            : Array.isArray(data.detail) && typeof data.detail[0]?.msg === "string"
+                ? data.detail[0].msg
+                : `Signup failed (status: ${res.status})`
+        return { error: message }
+        //
+    }
 
     return redirect('/')
 }

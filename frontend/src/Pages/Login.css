@@ -110,6 +110,15 @@
     justify-content: flex-end;
 }
 
+.auth-error {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--light-error);
+    text-align: center;
+}
+
 .forgot-link,
 .auth-link {
     font-family: inherit;

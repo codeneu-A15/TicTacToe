@@ -43,8 +43,8 @@ export default function Arena() {
 
         const controller = new AbortController()
 
-        const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-        const ws = new WebSocket(`${protocol}://127.0.0.1:8000/game/ws/${matchId}?token=${encodeURIComponent(token)}`)
+        const wsBaseUrl = backendUrl.replace(/^http/, "ws").replace(/\/+$/, "");
+        const ws = new WebSocket(`${wsBaseUrl}/game/ws/${matchId}?token=${encodeURIComponent(token)}`)
         wsRef.current = ws
 
         async function getPlayerdata() {

@@ -23,7 +23,11 @@ load_dotenv('.env')
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL_LINK"))
+database_url = os.getenv("DATABASE_URL_LINK")
+if not database_url:
+    raise ValueError("Can't find DATABASE_URL_LINK for Alembic migrations")
+
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 
 # Interpret the config file for Python logging.

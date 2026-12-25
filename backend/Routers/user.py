@@ -151,7 +151,7 @@ def get_dashboard_data(user : user_dependency , db : db_dependency):
 def search_room(user : user_dependency , db : db_dependency ,match_id : Annotated[int , Path(gt=0)]):
     try:
 
-        match_model = db.scalar(select(Match).options(joinedload(Match.player1)).where(Match.match_id == match_id , Match.status == Status.WAITING))
+        match_model = db.scalar(select(Match).options(joinedload(Match.player1)).where(Match.match_id == match_id , Match.status == Status.WAITING , Match.player2_id.is_(None)))
 
         if not match_model:
             raise  HTTPException(status_code=404 , detail="Match not found")
