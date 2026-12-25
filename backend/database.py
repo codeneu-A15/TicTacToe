@@ -10,7 +10,7 @@ DATABASE_URL_LINK = os.getenv("DATABASE_URL_LINK")
 if not DATABASE_URL_LINK:
     raise ValueError("Can't find database url")
 
-engine = create_engine(DATABASE_URL_LINK)
+engine = create_engine(DATABASE_URL_LINK ,pool_pre_ping=True)
 
 SessionLocal = sessionmaker(autoflush=False,bind=engine)
 

@@ -1,12 +1,14 @@
-from fastapi import APIRouter , Depends 
+from fastapi import APIRouter , Depends , HTTPException , Path
 from starlette import status
 from typing import Annotated
 from models import User , Status ,Match
 from Routers.dependency.security import get_current_user
 from Routers.dependency.db_dependency import db_dependency
 from pydantic import BaseModel , ConfigDict 
-from sqlalchemy import or_ , select , func 
-from sqlalchemy.orm import joinedload
+from sqlalchemy import or_ , select , func ,case , null 
+from sqlalchemy.orm import joinedload 
+from sqlalchemy.exc import OperationalError
+import logging
 
 router = APIRouter(
     prefix='/u',
@@ -14,6 +16,8 @@ router = APIRouter(
 )
 
 user_dependency = Annotated[User , Depends(get_current_user)]
+
+logger = logging.getLogger(__name__)
 
 
 class PlayerStats(BaseModel):
@@ -33,6 +37,7 @@ class MatchHistory(BaseModel):
     match_id : int
     status : Status
     winner_id : int | None = None
+    result : str | None = None
 
 
 class LeaderBoardResponseModel(BaseModel):
@@ -40,7 +45,7 @@ class LeaderBoardResponseModel(BaseModel):
     wins : int
     win_rate : float
 
-class ActiveMatchListModel(BaseModel):
+class ActiveMatchModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     match_id : int
     player1_id : int
@@ -50,7 +55,7 @@ class DashboardDataModel(BaseModel):
     player_stats : PlayerStats
     user_info : Userinfo
     leaderboard_data : list[LeaderBoardResponseModel]
-    active_match : list[ActiveMatchListModel]
+    active_match : list[ActiveMatchModel]
     match_history :  list[MatchHistory]
     
 
@@ -80,7 +85,18 @@ def get_dashboard_data(user : user_dependency , db : db_dependency):
             win_rate = round((wins/total)*100 , 2) if total else 0.0
         )
 
-    match_list = db.scalars(select(Match).where(match_played , completed).order_by(Match.match_id.desc()).limit(20)).all()
+    match_list_tup = db.execute(select(Match ,case(
+        (Match.winner_id == user.user_id, "WIN"),
+        (Match.winner_id.is_(null()), "DRAW"),
+        else_="LOSS"
+    ).label("result"))
+     .where(match_played , completed).order_by(Match.match_id.desc()).limit(20)).all()
+
+    match_list = [MatchHistory( **MatchHistory.model_validate(match
+    ).model_dump(exclude={"result"}),
+            result=result,)
+      for match, result in match_list_tup
+    ]
 
 
     wins_col = func.count().filter(Match.winner_id == User.user_id).label("wins")
@@ -121,10 +137,40 @@ def get_dashboard_data(user : user_dependency , db : db_dependency):
 
     
 
-    return {
-            "player_stats"  : stats ,
-            "user_info" :  user ,
-            "match_history"  : match_list ,
-            "leaderboard_data" :  match_leaderboard ,
-            "active_match" :  active_match
-            }
+    return { 
+             "player_stats"  : stats ,
+             "user_info" :  user ,
+             "match_history"  : match_list ,
+             "leaderboard_data" :  match_leaderboard ,
+             "active_match" :  active_match
+           }
+
+
+
+@router.get("/get_match/{match_id}" , status_code=status.HTTP_200_OK , response_model=ActiveMatchModel)
+def search_room(user : user_dependency , db : db_dependency ,match_id : Annotated[int , Path(gt=0)]):
+    try:
+
+        match_model = db.scalar(select(Match).options(joinedload(Match.player1)).where(Match.match_id == match_id , Match.status == Status.WAITING))
+
+        if not match_model:
+            raise  HTTPException(status_code=404 , detail="Match not found")
+
+        return match_model
+    
+    except HTTPException:
+        raise
+
+    except OperationalError as oE:
+        logger.exception("Failed to search match %s" , match_id)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Service temporarily unavailable. Please try again later."
+        ) from oE
+
+    except Exception as E:
+        logger.exception("Failed to search match %s" , match_id)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred on the server."
+        ) from E

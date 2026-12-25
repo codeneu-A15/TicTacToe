@@ -77,13 +77,6 @@ export default function Login() {
                                 </button>
                             </div>
                         </div>
-
-                        <div className="forgot-row">
-                            <Link to="forgot_password" className="forgot-link">
-                                Forgot Password?
-                            </Link>
-                        </div>
-
                         <button type="submit" className="arcade-btn login-btn">
                             Login
                         </button>

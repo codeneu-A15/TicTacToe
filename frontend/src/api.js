@@ -2,7 +2,7 @@ import { redirect } from "react-router-dom"
 import { delete_token, get_token, set_token } from "./api2"
 
 
-export const backendUrl = "http://127.0.0.1:8000"
+export const backendUrl = import.meta.env.VITE_L_BACKEND_URL
 
 
 

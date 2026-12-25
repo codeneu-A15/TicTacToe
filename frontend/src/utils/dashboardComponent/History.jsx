@@ -1,5 +1,3 @@
-
-
 function getOutcomeClass(outcome) {
     if (outcome === "WIN") return "dash-outcome-pill dash-outcome-pill--win";
     if (outcome === "LOSS") return "dash-outcome-pill dash-outcome-pill--loss";
@@ -21,14 +19,14 @@ export default function History({ matches = null }) {
                         <div key={item.id ?? item.match_id} className="dash-history-item">
                             <div className="dash-history-meta">
                                 <span className="dash-history-opponent">
-                                    vs {item.opponent ?? `Match #${item.match_id}`}
+                                     {`Match #${item.match_id}`}
                                 </span>
                                 <span className="dash-history-time">
-                                    {item.time ?? item.status}
+                                    {item.status}
                                 </span>
                             </div>
-                            <span className={getOutcomeClass(item.outcome ?? item.status)}>
-                                {item.outcome ?? item.status}
+                            <span className={getOutcomeClass(item.result ?? item.status)}>
+                                {item.result ?? item.status}
                             </span>
                         </div>
                     ))}

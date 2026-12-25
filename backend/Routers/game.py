@@ -25,9 +25,6 @@ user_dependency = Annotated[User, Depends(get_current_user)]
 
 manager = ConnectionManager()
 
-    
-
-
 
 class GetMatchDataResponseModel(BaseModel):
    model_config = ConfigDict(from_attributes=True)
@@ -350,5 +347,4 @@ async def websocketRoute(websocket : WebSocket , match_id : Annotated[int ,Path(
                        
     finally:
 
-            manager.disconnect(user_id =  user.user_id , gameId= str(match_id))
-
+            manager.disconnect(user_id =  user.user_id , gameId= str(match_id))            

@@ -1,13 +1,14 @@
-import { useId, useState} from "react";
+import { useEffect, useId, useState } from "react";
 import {
     GamepadIcon,
     PlusCircleIcon,
     SearchIcon,
 } from "../../assets/DashboardIcons";
 
-import { backendUrl, createRoom } from "../../api"
+import {backendUrl , createRoom } from "../../api"
 import { get_token, delete_token } from "../../api2";
-import { useNavigate , useRevalidator } from "react-router-dom";
+import { useNavigate, useRevalidator } from "react-router-dom";
+
 
 export default function ActiveRooms({ active_match = [] }) {
 
@@ -16,6 +17,100 @@ export default function ActiveRooms({ active_match = [] }) {
     const navigate = useNavigate()
     const [error, setError] = useState("")
     const revalidator = useRevalidator() // reloads loaders
+    const [searchQuery, setSearchQuery] = useState("")
+    const [searchedMatch, setSearchedMatch] = useState(null)
+    const [isSearching, setIsSearching] = useState(false)
+    const trimmedQuery = searchQuery.trim()
+
+
+
+    useEffect(() => {
+
+        const controller = new AbortController()
+
+        const searchRoom = async () => {
+
+            const token = get_token()
+
+            if (!token) {
+                navigate("/")
+                return
+            }
+
+            if (!trimmedQuery) {
+                setSearchedMatch(null)
+                setIsSearching(false)
+                setError("")
+                return
+            }
+//
+            if (!/^\d+$/.test(trimmedQuery) || Number(trimmedQuery) <= 0) {
+                setSearchedMatch(null)
+                setIsSearching(false)
+                setError("")
+                return
+            }
+//
+            setIsSearching(true)
+            setSearchedMatch(null)
+
+            let res
+            try {
+                res = await fetch(`${backendUrl}/u/get_match/${trimmedQuery}`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        },
+                        signal: controller.signal
+                    }
+                )
+
+                if (res.status === 401) {
+                    delete_token()
+                    navigate("/")
+                    return
+                }
+
+                if (res.status === 404) {
+                    setSearchedMatch(null)
+                    setError("")
+                    return
+                }
+
+                const data = await res.json().catch(() => ({}))
+
+                if (!res.ok) {
+                    const message = typeof data.detail === "string" ? data.detail : "Request failed"
+                    setSearchedMatch(null)
+                    setError(message)
+                    return
+                }
+
+                setError("")
+                setSearchedMatch(data)
+
+            } catch (error) {
+                if (error?.name !== "AbortError") {
+                    console.error(error)
+                    setSearchedMatch(null)
+                    setError(`Faced error : ${error?.name}`)
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setIsSearching(false)
+                }
+            }
+
+        }
+
+        searchRoom()
+
+        return () => controller.abort()
+
+    }, [trimmedQuery, navigate])
+
+
 
 
     async function handleCreateRoom() {
@@ -35,6 +130,8 @@ export default function ActiveRooms({ active_match = [] }) {
 
         navigate(`/lobby/${result.matchId}`)
     }
+
+
 
     async function joinRoom(match_id) {
 
@@ -78,14 +175,16 @@ export default function ActiveRooms({ active_match = [] }) {
 
             navigate(`/arena/${match_code}`)
 
-
         } catch (error) {
             console.error(error)
             setError("Network error. Please check your connection.")
         }
-
     }
-    
+
+    const roomsToShow = trimmedQuery
+        ? (searchedMatch ? [searchedMatch] : [])
+        : active_match
+
     return (
         <section>
             <article className="dash-card">
@@ -126,8 +225,8 @@ export default function ActiveRooms({ active_match = [] }) {
                     <input
                         id={roomSearchId}
                         type="search"
-                        // value={searchQuery}
-                        // onChange={(e) => setSearchQuery(e.target.value)}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
                         autoCorrect="off"
                         spellCheck={false}
                         placeholder="Search by room code (e.g. 1000)"
@@ -136,8 +235,12 @@ export default function ActiveRooms({ active_match = [] }) {
                 </label>
 
                 <div className="dash-rooms-grid">
-                    {active_match.length > 0 ? (
-                        active_match.map((room) => (
+                    {trimmedQuery && isSearching ? (
+                        <p className="dash-empty-state">
+                            Searching...
+                        </p>
+                    ) : roomsToShow.length > 0 ? (
+                        roomsToShow.map((room) => (
                             <div
                                 key={room.match_id}
                                 className={
@@ -167,7 +270,7 @@ export default function ActiveRooms({ active_match = [] }) {
                         ))
                     ) : (
                         <p className="dash-empty-state">
-                            No active rooms available
+                            {trimmedQuery ? "Match not found" : "No active rooms available"}
                         </p>
                     )}
                 </div>

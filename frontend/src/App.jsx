@@ -10,7 +10,6 @@ import Login from './Pages/LoginPage'
 import Dashboard from './Pages/Dashboard'
 import Arena from './Pages/Arena'
 import Lobby from './Pages/Lobby'
-import ForgotPassword from './Pages/ForgotPassword'
 import SignUp from './Pages/Signup'
 import ProtectedRoutes from './Pages/ProtectedRoutes'
 import { loginAction, createUserAction , getData} from './api'
@@ -29,11 +28,6 @@ const router = createBrowserRouter(createRoutesFromElements(
         action={createUserAction}
         element={<SignUp />}
       />
-      <Route
-        path='forgot_password'
-        element={<ForgotPassword />}
-      />
-
       <Route 
       element={<ProtectedRoutes />}
       loader={() => getData("/auth/verify_token")}>

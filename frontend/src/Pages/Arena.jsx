@@ -3,12 +3,10 @@ import ArenaNav from "../utils/ArenaComponent/ArenaNav.jsx";
 import GameBoard from "../utils/ArenaComponent/GameBoard.jsx";
 import ResultModal from "../utils/ArenaComponent/ResultModal.jsx";
 import "./Arena.css";
-import { backendUrl, createRoom } from "../api.js";
+import { backendUrl , createRoom } from "../api.js";
 import { useRef, useEffect, useState } from "react";
 import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 import { get_token, delete_token } from "../api2.js";
-
-
 
 
 export default function Arena() {

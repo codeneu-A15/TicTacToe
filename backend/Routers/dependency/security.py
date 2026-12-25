@@ -20,9 +20,6 @@ oauth_bearer = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 env_load_status = load_dotenv('.env')
 
-if not env_load_status:
-    raise FileNotFoundError
-
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 if not SECRET_KEY:
